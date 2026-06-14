@@ -1,0 +1,26 @@
+# Netlify configuration — static single-page site, no build step.
+[build]
+  publish = "."
+  command = ""
+
+# Security + caching headers.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# The app uses client-side hash routing (#/v/23, #/topic/...), so every
+# real path resolves to index.html. This fallback keeps any stray path
+# serving the app instead of a 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

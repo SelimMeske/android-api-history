@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Android API Record — every release, API 1 to today</title>
+<meta name="description" content="Every Android platform release from API level 1 (2008) to API 36 today, with what each one introduced — plus 33 in-depth developer deep dives, each linked to its official sources.">
+<meta name="author" content="The Android API Record">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0b6b3a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Android API Record">
+<meta property="og:description" content="Every Android release from API 1 to today, plus deep dives on the changes that reshaped how apps are built — sourced from official documentation.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Android API Record">
+<meta name="twitter:description" content="Every Android release from API 1 to today, plus developer deep dives — sourced from official documentation.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b6b3a'/><circle cx='50' cy='50' r='15' fill='white'/></svg>">
+<style>
+  :root{
+    --bg:#fcfcfb;
+    --ink:#16181c;
+    --muted:#5b6068;
+    --faint:#8b9099;
+    --rule:#e3e4e2;
+    --rule-strong:#cdcfcb;
+    --accent:#0b6b3a;        /* deep android-ish green, used sparingly */
+    --accent-soft:#e7f1ea;
+    --chip:#f1f1ee;
+    --link:#0b5fab;
+    --maxw:720px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-feature-settings:"kern" 1;
+  }
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+
+  /* layout */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5}
+  header.site .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+  .brand{font-weight:700;letter-spacing:-.01em;font-size:15px;color:var(--ink)}
+  .brand a{color:inherit}
+  .brand .dot{color:var(--accent)}
+  nav.top{font-size:13px;color:var(--muted)}
+  nav.top a{color:var(--muted);margin-left:14px}
+
+  main{padding:34px 0 80px}
+
+  h1{font-size:30px;line-height:1.18;letter-spacing:-.02em;margin:0 0 6px}
+  h2{font-size:18px;letter-spacing:-.01em;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+  h3{font-size:15px;margin:24px 0 6px}
+  p{margin:0 0 14px}
+  .lede{font-size:18px;color:#2c2f35;margin:8px 0 22px}
+
+  /* meta chips */
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .chip{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);color:#3a3d42;border:1px solid var(--rule-strong);border-radius:3px;padding:6px 8px;white-space:nowrap}
+  .chip.api{background:var(--accent-soft);border-color:#c4ddcd;color:var(--accent);font-weight:600}
+
+  /* index */
+  .intro{margin-bottom:26px}
+  .filter{width:100%;padding:10px 12px;border:1px solid var(--rule-strong);border-radius:5px;font:15px inherit;background:#fff;margin:6px 0 22px}
+  .filter:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
+  table.index{width:100%;border-collapse:collapse;font-size:14.5px}
+  table.index th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600;padding:0 8px 8px 0;border-bottom:1px solid var(--rule-strong)}
+  table.index td{padding:11px 8px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  table.index tr:last-child td{border-bottom:none}
+  table.index td.api{font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-weight:600;white-space:nowrap;width:1%}
+  table.index td.ver{white-space:nowrap;font-weight:600}
+  table.index td.cn{color:var(--muted);white-space:nowrap}
+  table.index td.hl{color:#34373d}
+  table.index tr:hover td{background:#f6f7f5}
+  .era-row td{padding-top:24px;border-bottom:none}
+  .era{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700}
+
+  ul.dives{list-style:none;padding:0;margin:6px 0 0}
+  ul.dives li{padding:10px 0;border-bottom:1px solid var(--rule)}
+  ul.dives li:last-child{border-bottom:none}
+  ul.dives .since{font:11px ui-monospace,Menlo,monospace;color:var(--faint);display:block;margin-top:2px}
+
+  /* version + topic content */
+  .crumbs{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .summary{font-size:17px;color:#2c2f35;margin:10px 0 8px}
+  ul.feat{margin:6px 0 0;padding-left:20px}
+  ul.feat li{margin:0 0 9px}
+  ul.feat li b{font-weight:600}
+  .note{font-size:14px;color:var(--muted);background:#f6f7f5;border-left:3px solid var(--rule-strong);padding:10px 14px;border-radius:0 4px 4px 0;margin:14px 0}
+  .related{margin-top:18px;font-size:14px}
+  .related a{display:inline-block;margin:0 10px 6px 0}
+  .related.sources{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule-strong);color:var(--muted)}
+  .related.sources b{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .related.sources a[target]::after{content:"↗";font-size:.8em;color:var(--faint);margin-left:2px}
+  ul.dives a[target]::after{content:"↗";font-size:.8em;color:var(--faint);margin-left:3px}
+
+  .topic h2{border-bottom:none;margin-top:30px;font-size:19px}
+  .topic p{font-size:16px}
+
+  /* prev / next */
+  .pager{display:flex;justify-content:space-between;gap:14px;margin-top:50px;padding-top:18px;border-top:1px solid var(--rule-strong)}
+  .pager a{flex:1;font-size:14px;padding:12px 14px;border:1px solid var(--rule-strong);border-radius:6px;color:var(--ink);background:#fff}
+  .pager a:hover{border-color:var(--accent);text-decoration:none}
+  .pager a.next{text-align:right}
+  .pager .dir{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:2px}
+  .pager .empty{flex:1}
+
+  footer.site{border-top:1px solid var(--rule);color:var(--faint);font-size:12.5px;padding:22px 0 40px}
+  footer.site a{color:var(--muted)}
+
+  @media (max-width:560px){
+    h1{font-size:25px}
+    table.index td.cn{display:none}
+    table.index th.cn-h{display:none}
+    .lede{font-size:16px}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    main{animation:fade .22s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  }
+  a:focus-visible,.filter:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  pre.code{background:#1c1f24;color:#e7e9ec;border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55;margin:16px 0;border:1px solid #2a2d33}
+  pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;background:none;border:0;padding:0;color:inherit}
+  .topic p code, ul.feat code, .summary code{background:#eef0ec;border:1px solid var(--rule);border-radius:3px;padding:.5px 4px;font-size:.9em}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand"><a href="#/">The Android API Record<span class="dot">.</span></a></div>
+    <nav class="top"><a href="#/">All releases</a><a href="#/topics">Deep dives</a></nav>
+  </div>
+</header>
+
+<main><div class="wrap" id="app"><div class="intro"><h1>The Android API Record</h1><p class="lede">Every Android platform release from API level 1 in 2008 to API 36 today, with what each one introduced — plus deep dives on the changes that reshaped how apps are built.</p><input class="filter" id="filter" type="search" placeholder="Filter releases — try “permissions”, “Lollipop”, “API 26”…" aria-label="Filter releases"></div><table class="index"><thead><tr><th>Level</th><th>Release</th><th class="cn-h">Codename</th><th>Signature change</th></tr></thead><tbody id="rows"><tr class="era-row"><td colspan="4"><span class="era">The early years (2008–2010)</span></td></tr><tr data-search="android 1.0  api 1 1.0 the first public release. defined the core app model."><td class="api"><a href="#/v/1">API 1</a></td><td class="ver"><a href="#/v/1">Android 1.0</a></td><td class="cn">—</td><td class="hl">The first public release. Defined the core app model.</td></tr><tr data-search="android 1.1  api 2 1.1 maintenance update; paid apps in market."><td class="api"><a href="#/v/2">API 2</a></td><td class="ver"><a href="#/v/2">Android 1.1</a></td><td class="cn">—</td><td class="hl">Maintenance update; paid apps in Market.</td></tr><tr data-search="android 1.5 cupcake api 3 1.5 first on-screen keyboard, app widgets, and video."><td class="api"><a href="#/v/3">API 3</a></td><td class="ver"><a href="#/v/3">Android 1.5</a></td><td class="cn">Cupcake</td><td class="hl">First on-screen keyboard, app widgets, and video.</td></tr><tr data-search="android 1.6 donut api 4 1.6 multiple screen sizes/densities; universal search; cdma."><td class="api"><a href="#/v/4">API 4</a></td><td class="ver"><a href="#/v/4">Android 1.6</a></td><td class="cn">Donut</td><td class="hl">Multiple screen sizes/densities; universal search; CDMA.</td></tr><tr data-search="android 2.0 eclair api 5 2.0 multiple accounts, sync adapters, bluetooth 2.1, html5 browser."><td class="api"><a href="#/v/5">API 5</a></td><td class="ver"><a href="#/v/5">Android 2.0</a></td><td class="cn">Eclair</td><td class="hl">Multiple accounts, sync adapters, Bluetooth 2.1, HTML5 browser.</td></tr><tr data-search="android 2.0.1 eclair api 6 2.0.1 minor eclair bug-fix update."><td class="api"><a href="#/v/6">API 6</a></td><td class="ver"><a href="#/v/6">Android 2.0.1</a></td><td class="cn">Eclair</td><td class="hl">Minor Eclair bug-fix update.</td></tr><tr data-search="android 2.1 eclair api 7 2.1 live wallpapers and voice-to-text."><td class="api"><a href="#/v/7">API 7</a></td><td class="ver"><a href="#/v/7">Android 2.1</a></td><td class="cn">Eclair</td><td class="hl">Live wallpapers and voice-to-text.</td></tr><tr data-search="android 2.2 froyo api 8 2.2 jit compiler, tethering/hotspot, cloud push messaging, device admin."><td class="api"><a href="#/v/8">API 8</a></td><td class="ver"><a href="#/v/8">Android 2.2</a></td><td class="cn">Froyo</td><td class="hl">JIT compiler, tethering/hotspot, cloud push messaging, device admin.</td></tr><tr data-search="android 2.3 gingerbread api 9 2.3 nfc, native dev (ndk), new sensors, sip calling, concurrent gc."><td class="api"><a href="#/v/9">API 9</a></td><td class="ver"><a href="#/v/9">Android 2.3</a></td><td class="cn">Gingerbread</td><td class="hl">NFC, native dev (NDK), new sensors, SIP calling, concurrent GC.</td></tr><tr data-search="android 2.3.3 gingerbread api 10 2.3.3 full nfc read/write and peer-to-peer."><td class="api"><a href="#/v/10">API 10</a></td><td class="ver"><a href="#/v/10">Android 2.3.3</a></td><td class="cn">Gingerbread</td><td class="hl">Full NFC read/write and peer-to-peer.</td></tr><tr class="era-row"><td colspan="4"><span class="era">Maturing the platform (2011–2013)</span></td></tr><tr data-search="android 3.0 honeycomb api 11 3.0 tablet ui: holo, action bar, fragments, hardware-accelerated drawing."><td class="api"><a href="#/v/11">API 11</a></td><td class="ver"><a href="#/v/11">Android 3.0</a></td><td class="cn">Honeycomb</td><td class="hl">Tablet UI: Holo, Action Bar, Fragments, hardware-accelerated drawing.</td></tr><tr data-search="android 3.1 honeycomb api 12 3.1 usb host, resizable widgets, gamepad input."><td class="api"><a href="#/v/12">API 12</a></td><td class="ver"><a href="#/v/12">Android 3.1</a></td><td class="cn">Honeycomb</td><td class="hl">USB host, resizable widgets, gamepad input.</td></tr><tr data-search="android 3.2 honeycomb api 13 3.2 better screen-size adaptation; the 'smallest width' qualifiers."><td class="api"><a href="#/v/13">API 13</a></td><td class="ver"><a href="#/v/13">Android 3.2</a></td><td class="cn">Honeycomb</td><td class="hl">Better screen-size adaptation; the 'smallest width' qualifiers.</td></tr><tr data-search="android 4.0 ice cream sandwich api 14 4.0 phone + tablet unified; roboto, android beam, face unlock."><td class="api"><a href="#/v/14">API 14</a></td><td class="ver"><a href="#/v/14">Android 4.0</a></td><td class="cn">Ice Cream Sandwich</td><td class="hl">Phone + tablet unified; Roboto, Android Beam, Face Unlock.</td></tr><tr data-search="android 4.0.3 ice cream sandwich api 15 4.0.3 ics refinements: social stream, calendar, accessibility."><td class="api"><a href="#/v/15">API 15</a></td><td class="ver"><a href="#/v/15">Android 4.0.3</a></td><td class="cn">Ice Cream Sandwich</td><td class="hl">ICS refinements: Social Stream, calendar, accessibility.</td></tr><tr data-search="android 4.1 jelly bean api 16 4.1 project butter (60fps), expandable notifications, google now."><td class="api"><a href="#/v/16">API 16</a></td><td class="ver"><a href="#/v/16">Android 4.1</a></td><td class="cn">Jelly Bean</td><td class="hl">Project Butter (60fps), expandable notifications, Google Now.</td></tr><tr data-search="android 4.2 jelly bean api 17 4.2 multiple users, lock-screen widgets, daydream, photo sphere."><td class="api"><a href="#/v/17">API 17</a></td><td class="ver"><a href="#/v/17">Android 4.2</a></td><td class="cn">Jelly Bean</td><td class="hl">Multiple users, lock-screen widgets, Daydream, Photo Sphere.</td></tr><tr data-search="android 4.3 jelly bean api 18 4.3 bluetooth low energy, opengl es 3.0, restricted profiles."><td class="api"><a href="#/v/18">API 18</a></td><td class="ver"><a href="#/v/18">Android 4.3</a></td><td class="cn">Jelly Bean</td><td class="hl">Bluetooth Low Energy, OpenGL ES 3.0, restricted profiles.</td></tr><tr data-search="android 4.4 kitkat api 19 4.4 runs on 512mb devices; saf; immersive mode; art preview."><td class="api"><a href="#/v/19">API 19</a></td><td class="ver"><a href="#/v/19">Android 4.4</a></td><td class="cn">KitKat</td><td class="hl">Runs on 512MB devices; SAF; immersive mode; ART preview.</td></tr><tr data-search="android 4.4w kitkat (wear) api 20 4.4w the first android wear platform, for watches."><td class="api"><a href="#/v/20">API 20</a></td><td class="ver"><a href="#/v/20">Android 4.4W</a></td><td class="cn">KitKat (Wear)</td><td class="hl">The first Android Wear platform, for watches.</td></tr><tr class="era-row"><td colspan="4"><span class="era">The modern era (2014–2018)</span></td></tr><tr data-search="android 5.0 lollipop api 21 5.0 material design, art becomes default, 64-bit, jobscheduler."><td class="api"><a href="#/v/21">API 21</a></td><td class="ver"><a href="#/v/21">Android 5.0</a></td><td class="cn">Lollipop</td><td class="hl">Material Design, ART becomes default, 64-bit, JobScheduler.</td></tr><tr data-search="android 5.1 lollipop api 22 5.1 dual-sim, hd voice, device protection."><td class="api"><a href="#/v/22">API 22</a></td><td class="ver"><a href="#/v/22">Android 5.1</a></td><td class="cn">Lollipop</td><td class="hl">Dual-SIM, HD Voice, Device Protection.</td></tr><tr data-search="android 6.0 marshmallow api 23 6.0 runtime permissions, doze &amp; app standby, fingerprint api."><td class="api"><a href="#/v/23">API 23</a></td><td class="ver"><a href="#/v/23">Android 6.0</a></td><td class="cn">Marshmallow</td><td class="hl">Runtime permissions, Doze &amp; App Standby, fingerprint API.</td></tr><tr data-search="android 7.0 nougat api 24 7.0 multi-window, bundled notifications + direct reply, vulkan, direct boot."><td class="api"><a href="#/v/24">API 24</a></td><td class="ver"><a href="#/v/24">Android 7.0</a></td><td class="cn">Nougat</td><td class="hl">Multi-window, bundled notifications + direct reply, Vulkan, Direct Boot.</td></tr><tr data-search="android 7.1 nougat api 25 7.1 app shortcuts, round icons, image keyboard."><td class="api"><a href="#/v/25">API 25</a></td><td class="ver"><a href="#/v/25">Android 7.1</a></td><td class="cn">Nougat</td><td class="hl">App shortcuts, round icons, image keyboard.</td></tr><tr data-search="android 8.0 oreo api 26 8.0 notification channels, background limits, autofill, project treble, adaptive icons."><td class="api"><a href="#/v/26">API 26</a></td><td class="ver"><a href="#/v/26">Android 8.0</a></td><td class="cn">Oreo</td><td class="hl">Notification channels, background limits, autofill, Project Treble, adaptive icons.</td></tr><tr data-search="android 8.1 oreo api 27 8.1 neural networks api; android go edition."><td class="api"><a href="#/v/27">API 27</a></td><td class="ver"><a href="#/v/27">Android 8.1</a></td><td class="cn">Oreo</td><td class="hl">Neural Networks API; Android Go edition.</td></tr><tr data-search="android 9 pie api 28 9 adaptive battery, gesture nav, display cutouts, biometricprompt, hidden-api limits."><td class="api"><a href="#/v/28">API 28</a></td><td class="ver"><a href="#/v/28">Android 9</a></td><td class="cn">Pie</td><td class="hl">Adaptive Battery, gesture nav, display cutouts, BiometricPrompt, hidden-API limits.</td></tr><tr class="era-row"><td colspan="4"><span class="era">The privacy era (2019–present)</span></td></tr><tr data-search="android 10 (quince tart) api 29 10 scoped storage, system dark theme, gesture nav, project mainline."><td class="api"><a href="#/v/29">API 29</a></td><td class="ver"><a href="#/v/29">Android 10</a></td><td class="cn">(Quince Tart)</td><td class="hl">Scoped storage, system dark theme, gesture nav, Project Mainline.</td></tr><tr data-search="android 11 (red velvet cake) api 30 11 one-time permissions, auto-reset, conversations &amp; bubbles, scoped storage enforced."><td class="api"><a href="#/v/30">API 30</a></td><td class="ver"><a href="#/v/30">Android 11</a></td><td class="cn">(Red Velvet Cake)</td><td class="hl">One-time permissions, auto-reset, conversations &amp; bubbles, scoped storage enforced.</td></tr><tr data-search="android 12 (snow cone) api 31 12 material you / dynamic color, splash screens, privacy dashboard, approximate location."><td class="api"><a href="#/v/31">API 31</a></td><td class="ver"><a href="#/v/31">Android 12</a></td><td class="cn">(Snow Cone)</td><td class="hl">Material You / dynamic color, splash screens, privacy dashboard, approximate location.</td></tr><tr data-search="android 12l (snow cone v2) api 32 12l large-screen polish: tablets, foldables, chromebooks."><td class="api"><a href="#/v/32">API 32</a></td><td class="ver"><a href="#/v/32">Android 12L</a></td><td class="cn">(Snow Cone v2)</td><td class="hl">Large-screen polish: tablets, foldables, Chromebooks.</td></tr><tr data-search="android 13 (tiramisu) api 33 13 notification permission, photo picker, per-app language, granular media permissions."><td class="api"><a href="#/v/33">API 33</a></td><td class="ver"><a href="#/v/33">Android 13</a></td><td class="cn">(Tiramisu)</td><td class="hl">Notification permission, photo picker, per-app language, granular media permissions.</td></tr><tr data-search="android 14 (upside down cake) api 34 14 partial photo access, mandatory foreground-service types, credential manager, predictive back animations."><td class="api"><a href="#/v/34">API 34</a></td><td class="ver"><a href="#/v/34">Android 14</a></td><td class="cn">(Upside Down Cake)</td><td class="hl">Partial photo access, mandatory foreground-service types, Credential Manager, predictive back animations.</td></tr><tr data-search="android 15 (vanilla ice cream) api 35 15 private space, partial screen recording, edge-to-edge by default, 16 kb pages, predictive back default."><td class="api"><a href="#/v/35">API 35</a></td><td class="ver"><a href="#/v/35">Android 15</a></td><td class="cn">(Vanilla Ice Cream)</td><td class="hl">Private Space, partial screen recording, edge-to-edge by default, 16 KB pages, predictive back default.</td></tr><tr data-search="android 16 (baklava) api 36 16 material 3 expressive, live updates notifications, desktop windowing, adaptive layouts required, local-network permission."><td class="api"><a href="#/v/36">API 36</a></td><td class="ver"><a href="#/v/36">Android 16</a></td><td class="cn">(Baklava)</td><td class="hl">Material 3 Expressive, Live Updates notifications, desktop windowing, adaptive layouts required, local-network permission.</td></tr><tr data-search="android 17 (cinnamon bun) api 37 17 in development. continuous 'canary' builds replace developer previews."><td class="api"><a href="#/v/37">API 37</a></td><td class="ver"><a href="#/v/37">Android 17</a></td><td class="cn">(Cinnamon Bun)</td><td class="hl">In development. Continuous 'Canary' builds replace Developer Previews.</td></tr></tbody></table><h2 id="topics-anchor">Deep dives</h2><p>Longer explanations of the platform shifts that mattered most — the why, not just the what.</p><ul class="dives"><li><a href="#/topic/component-model">The app &amp; component model</a><span class="since">API 1 · the foundation of every Android app</span></li><li><a href="#/topic/lifecycle">Activity &amp; fragment lifecycle</a><span class="since">API 1 (activities) · API 11 (fragments) · Jetpack lifecycle since 2017</span></li><li><a href="#/topic/material-design">Design language: Holo → Material → Material You</a><span class="since">Holo API 11 · Material API 21 · Material You API 31 · M3 Expressive API 36</span></li><li><a href="#/topic/art">The runtime: Dalvik → ART</a><span class="since">Dalvik API 1 · ART preview API 19 · default API 21 · Mainline module API 31</span></li><li><a href="#/topic/graphics">Graphics &amp; rendering</a><span class="since">API 1 → today (software canvas to Vulkan and AGSL)</span></li><li><a href="#/topic/runtime-permissions">Runtime permissions</a><span class="since">Introduced in API 23 · Android 6.0 Marshmallow</span></li><li><a href="#/topic/permission-timeline">The permission &amp; privacy model over time</a><span class="since">API 23 → 36</span></li><li><a href="#/topic/scoped-storage">Scoped storage</a><span class="since">Introduced in API 29 · Android 10 · enforced in API 30 · Android 11</span></li><li><a href="#/topic/doze">Doze &amp; App Standby</a><span class="since">Introduced in API 23 · refined in API 24 and API 28</span></li><li><a href="#/topic/background-limits">Background execution limits</a><span class="since">Introduced in API 26 · tightened through API 34</span></li><li><a href="#/topic/background-work">Scheduling background work</a><span class="since">AlarmManager API 1 · JobScheduler API 21 · WorkManager since 2018</span></li><li><a href="#/topic/notif-channels">Notifications, end to end</a><span class="since">API 1 → today (status-bar text to Live Updates)</span></li><li><a href="#/topic/camera">Camera: Camera → Camera2 → CameraX</a><span class="since">Camera API 1 (deprecated 21) · Camera2 API 21 · CameraX since 2019</span></li><li><a href="#/topic/media">Media &amp; audio</a><span class="since">MediaPlayer API 1 · MediaCodec API 16 · MediaSession API 21 · Media3 since 2022</span></li><li><a href="#/topic/multiwindow">Multi-window, large screens &amp; foldables</a><span class="since">Split-screen &amp; PiP API 24 · 12L API 32 · adaptive layouts required API 36</span></li><li><a href="#/topic/gesture-nav">Navigation &amp; predictive back</a><span class="since">2-button API 28 · gestures API 29 · predictive back API 33 → 35</span></li><li><a href="#/topic/biometrics">Authentication, biometrics &amp; passkeys</a><span class="since">FingerprintManager API 23 · BiometricPrompt API 28 · Credential Manager API 34</span></li><li><a href="#/topic/enterprise">Enterprise &amp; work profiles</a><span class="since">Device Admin API 8 · managed profiles API 21 · Android Enterprise onward</span></li><li><a href="#/topic/treble">Modular Android: Treble, Mainline &amp; updates</a><span class="since">A/B updates API 24 · Treble API 26 · Mainline API 29</span></li><li><a href="#/topic/app-distribution">Packaging &amp; distribution</a><span class="since">APK API 1 · multidex era · App Bundle since 2018</span></li><li><a href="#/topic/jetpack">Support Library → AndroidX → Jetpack</a><span class="since">Support Library 2011 · AndroidX 2018 · Compose 2021</span></li><li><a href="#/topic/kotlin">Kotlin, coroutines &amp; Flow</a><span class="since">Java since API 1 · Kotlin official 2017 · Kotlin-first 2019</span></li><li><a href="#/topic/storage-data">On-device data: SQLite, Room &amp; DataStore</a><span class="since">SQLite API 1 · Room 2017 · DataStore 2020</span></li><li><a href="#/topic/compose">Jetpack Compose: declarative UI</a><span class="since">Stable 2021 · Material 3 · Wear/TV/adaptive</span></li><li><a href="#/topic/networking">Networking &amp; connectivity</a><span class="since">HttpURLConnection API 1 · Network Security Config API 24</span></li><li><a href="#/topic/ipc">Binder &amp; inter-process communication</a><span class="since">Binder API 1 · AIDL, Messenger, bound services</span></li><li><a href="#/topic/testing">Testing Android apps</a><span class="since">Instrumentation API 1 · Espresso 2013 · Compose testing</span></li><li><a href="#/topic/navigation">Navigation, deep links &amp; App Links</a><span class="since">Intents API 1 · App Links API 23 · Navigation component 2018</span></li><li><a href="#/topic/location-sensors">Location &amp; sensors</a><span class="since">LocationManager &amp; SensorManager API 1 · fused location · privacy clampdown</span></li><li><a href="#/topic/build-system">The build: Gradle, AGP &amp; R8</a><span class="since">Ant/Eclipse · Gradle 2013 · R8 2018</span></li><li><a href="#/topic/performance">Performance: startup, jank &amp; profiling</a><span class="since">Traceview · Systrace · Baseline Profiles 2022</span></li><li><a href="#/topic/security-keystore">Keys, encryption &amp; app integrity</a><span class="since">Keystore API 18 · StrongBox API 28 · Play Integrity 2022</span></li><li><a href="#/topic/form-factors">Beyond the phone: Wear, TV, Auto &amp; XR</a><span class="since">Wear API 20 · TV &amp; Auto API 21 · Android XR 2024–25</span></li></ul></div></main>
+<noscript><div class="wrap" style="padding:30px 0"><p>This page uses a small script to switch between release pages. Please enable JavaScript, or open the file in a web browser.</p></div></noscript>
+
+<footer class="site"><div class="wrap">
+  A plain reference to every Android platform release, API level 1 to 36, plus Android 17 (beta).
+  Compiled from official Android documentation and cross-checked against the Android version history. Last reviewed June 2026.
+  <br>Primary sources:
+  <a href="https://developer.android.com/about/versions" target="_blank" rel="noopener noreferrer">developer.android.com/about/versions</a> ·
+  <a href="https://developer.android.com/guide/topics/manifest/uses-sdk-element" target="_blank" rel="noopener noreferrer">API levels &amp; codenames</a> ·
+  <a href="https://source.android.com/docs/core/architecture" target="_blank" rel="noopener noreferrer">source.android.com</a> ·
+  <a href="https://en.wikipedia.org/wiki/Android_version_history" target="_blank" rel="noopener noreferrer">version history (Wikipedia)</a>.
+</div></footer>
+
+<script>
+/* ============================================================
+   DATA
+   Each version: {api, ver, name, codename, date, era, highlight,
+                  summary, sections:[{t, items:[]}], related:[ids]}
+   ============================================================ */
+const VERSIONS = [
+{
+  api:1, ver:"1.0", name:"Android 1.0", codename:null, date:"September 23, 2008",
+  era:"The early years (2008–2010)",
+  highlight:"The first public release. Defined the core app model.",
+  summary:"The launch platform, shipping first on the HTC Dream / T-Mobile G1. It established the application model — activities, intents, services and content providers — that every later release builds on.",
+  sections:[
+    {t:"Platform & shell",items:[
+      "Pull-down <b>notification shade</b> and persistent status bar.",
+      "Home screen with <b>app shortcuts, folders and Google-made widgets</b> (third-party widgets came later).",
+      "<b>Android Market</b> for downloading apps (free apps only at launch).",
+      "Soft-key / hardware-button navigation; no on-screen software keyboard yet.",
+    ]},
+    {t:"Bundled apps",items:[
+      "Phone/dialer, Contacts, Calendar (with Google sync), Gmail, Google Maps (with Street View), Google Talk, Google Search, YouTube, Camera (stills only), media player, Browser (WebKit), Alarm, Calculator, Pictures gallery.",
+      "Background data sync across Gmail, Contacts and Calendar.",
+    ]},
+    {t:"Developer APIs",items:[
+      "The four core components: <b>Activity, Service, BroadcastReceiver, ContentProvider</b>, glued together by <b>Intents</b>.",
+      "View/widget UI toolkit, layouts in XML, and the resource system.",
+      "<b>SQLite</b> on-device database; shared preferences.",
+      "2D graphics (Canvas/Drawable) and <b>OpenGL ES 1.0</b> for 3D.",
+      "Media playback/recording, telephony and SMS APIs, location/GPS, Wi-Fi, sensors, and limited Bluetooth.",
+    ]},
+  ],
+  related:["ipc","storage-data","location-sensors"]
+},
+{
+  api:2, ver:"1.1", name:"Android 1.1", codename:null, date:"February 2009",
+  era:"The early years (2008–2010)",
+  highlight:"Maintenance update; paid apps in Market.",
+  summary:"A small bug-fix release (internally 'Petit Four'). Notable mostly for enabling paid apps and a handful of app refinements.",
+  sections:[
+    {t:"Changes",items:[
+      "Support for <b>paid applications</b> in Android Market.",
+      "Maps showed business details and reviews; users could rate locations.",
+      "Ability to save attachments in messages.",
+      "In-call options to show/hide the dialpad; longer default screen timeout when using the speakerphone.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:3, ver:"1.5", name:"Android 1.5", codename:"Cupcake", date:"April 27, 2009",
+  era:"The early years (2008–2010)",
+  highlight:"First on-screen keyboard, app widgets, and video.",
+  summary:"The first release with a dessert codename and the point where Android became usable on keyboard-less phones. It opened the home screen and input system to third-party developers.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>On-screen soft keyboard</b> with text prediction and a user dictionary.",
+      "<b>Video recording and playback</b> (MPEG-4 / 3GP); upload to YouTube and Picasa.",
+      "Stereo <b>Bluetooth (A2DP / AVRCP)</b> and auto-pairing.",
+      "Animated screen transitions and auto-rotation; copy/paste and search in the browser.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>App Widgets framework</b> opened to third parties (home-screen widgets).",
+      "<b>Input Method Framework (IME)</b> — third-party keyboards become possible.",
+      "<b>Live Folders</b> and a <b>SpeechRecognizer</b>/recognition intent.",
+      "<b>SensorManager</b> rework, and raw audio recording/playback via AudioTrack/AudioRecord.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:4, ver:"1.6", name:"Android 1.6", codename:"Donut", date:"September 15, 2009",
+  era:"The early years (2008–2010)",
+  highlight:"Multiple screen sizes/densities; universal search; CDMA.",
+  summary:"Donut made Android portable across hardware. The new support-screens model and density independence are the reason one APK can run on countless devices today.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Support for multiple screen sizes and densities</b> — the foundation of Android's density-independent UI.",
+      "<b>Quick Search Box</b> — a universal search across web, contacts, apps and more.",
+      "Built-in <b>text-to-speech</b> engine and a <b>gesture</b> input framework.",
+      "<b>CDMA</b> network support, opening Android to Verizon/Sprint-style carriers.",
+      "Battery usage screen; revamped Android Market with screenshots; integrated camera/camcorder/gallery.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>support-screens</b> manifest element and resource qualifiers for size/density.",
+      "<b>Accessibility</b> framework and <b>AccessibilityService</b>.",
+      "Gesture-building APIs (<code>android.gesture</code>) and the TTS APIs (<code>android.speech.tts</code>).",
+      "VPN support; expanded search architecture (searchable activities, suggestions).",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:5, ver:"2.0", name:"Android 2.0", codename:"Eclair", date:"October 26, 2009",
+  era:"The early years (2008–2010)",
+  highlight:"Multiple accounts, sync adapters, Bluetooth 2.1, HTML5 browser.",
+  summary:"Eclair launched on the Motorola Droid. It modernised accounts and email and gave the browser real teeth, plus a much-improved camera.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Multiple accounts</b> for email and contact sync, including Microsoft Exchange.",
+      "Unified email inbox; combined contacts with Quick Contact badges.",
+      "<b>Bluetooth 2.1</b>; improved virtual keyboard.",
+      "Camera gains <b>flash, digital zoom, scene modes, white balance, color effect, macro</b>.",
+      "Browser with <b>HTML5</b> support and double-tap zoom.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Account Manager</b> and <b>SyncAdapter</b> framework for pluggable account sync.",
+      "<b>Bluetooth API</b> (<code>android.bluetooth</code>) for device discovery and RFCOMM.",
+      "Multi-touch <b>MotionEvent</b> APIs; new graphics/animation framework.",
+      "HTML5 features in WebView (database, app cache, geolocation).",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:6, ver:"2.0.1", name:"Android 2.0.1", codename:"Eclair", date:"December 3, 2009",
+  era:"The early years (2008–2010)",
+  highlight:"Minor Eclair bug-fix update.",
+  summary:"A small maintenance release with API and bug fixes to Eclair; behavioural tweaks to Bluetooth and several framework details.",
+  sections:[
+    {t:"Changes",items:[
+      "Minor API changes, bug fixes and framework behaviour adjustments over 2.0.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:7, ver:"2.1", name:"Android 2.1", codename:"Eclair", date:"January 12, 2010",
+  era:"The early years (2008–2010)",
+  highlight:"Live wallpapers and voice-to-text.",
+  summary:"The release that shipped on the Nexus One. It rounded out Eclair with the signature live wallpapers and broader speech input.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Live wallpapers</b> (animated, interactive home-screen backgrounds).",
+      "<b>Speech-to-text</b> input available across text fields.",
+      "Refined UI, weather/news widgets, and an animated app launcher.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>WallpaperService</b> for building live wallpapers.",
+      "Speech-recognition refinements and small framework additions.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:8, ver:"2.2", name:"Android 2.2", codename:"Froyo", date:"May 20, 2010",
+  era:"The early years (2008–2010)",
+  highlight:"JIT compiler, tethering/hotspot, cloud push messaging, device admin.",
+  summary:"'Frozen Yogurt' was a big performance and enterprise jump: a just-in-time compiler made apps noticeably faster, and the platform gained tethering, push, and management hooks.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Dalvik JIT compiler</b> — large speed-ups for app code.",
+      "<b>USB tethering and portable Wi-Fi hotspot.</b>",
+      "Install apps to <b>SD card</b>; auto-update in the Market.",
+      "V8 JavaScript engine in the browser; Adobe Flash 10.1 support.",
+      "Voice dialing and contact sharing over Bluetooth; multiple keyboard languages.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Android Cloud to Device Messaging (C2DM)</b> — the ancestor of GCM and Firebase Cloud Messaging.",
+      "<b>Device Administration API</b> (<code>DevicePolicyManager</code>) with Exchange security policies and remote wipe.",
+      "<b>Backup Manager</b> API; OpenGL ES improvements; richer media framework.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:9, ver:"2.3", name:"Android 2.3", codename:"Gingerbread", date:"December 6, 2010",
+  era:"The early years (2008–2010)",
+  highlight:"NFC, native dev (NDK), new sensors, SIP calling, concurrent GC.",
+  summary:"Gingerbread refreshed the UI and, crucially, let developers write whole apps in C/C++ and tap into NFC and a wave of new sensors.",
+  sections:[
+    {t:"Platform",items:[
+      "Black-themed UI refresh; improved copy/paste and keyboard.",
+      "Native <b>NFC</b> support; <b>SIP / internet calling (VoIP)</b>.",
+      "Support for <b>front-facing cameras</b> and more sensors (gyroscope, barometer, gravity, linear acceleration, rotation vector).",
+      "<b>Concurrent garbage collector</b> for smoother performance; better power and app management.",
+      "WebM/VP8 video and AAC/AMR-WB audio.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>NativeActivity</b> — build an entire app in native code via the NDK; native access to sensors, audio (OpenSL ES), EGL and storage.",
+      "<b>NfcAdapter</b> for tag reading.",
+      "<b>Download Manager</b>; <b>StrictMode</b> for catching disk/network on the main thread.",
+    ]},
+  ],
+  related:["art","location-sensors"]
+},
+{
+  api:10, ver:"2.3.3", name:"Android 2.3.3", codename:"Gingerbread", date:"February 9, 2011",
+  era:"The early years (2008–2010)",
+  highlight:"Full NFC read/write and peer-to-peer.",
+  summary:"The most widely shipped Gingerbread build, and for years the de-facto minimum-supported API. It completed the NFC story.",
+  sections:[
+    {t:"Changes",items:[
+      "Expanded <b>NFC</b>: full read/write plus peer-to-peer (Android Beam foundations) and foreground dispatch.",
+      "Bluetooth and graphics API fixes; small framework additions.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:11, ver:"3.0", name:"Android 3.0", codename:"Honeycomb", date:"February 22, 2011",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Tablet UI: Holo, Action Bar, Fragments, hardware-accelerated drawing.",
+  summary:"A tablet-only branch with a brand-new visual language and the structural APIs — Fragments and the Action Bar — that reshaped how apps are built. Hardware-accelerated 2D rendering arrived here.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>'Holo' design language</b>, system bar and on-screen buttons for tablets.",
+      "Multi-pane layouts; redesigned widgets, keyboard, and Recent Apps.",
+      "Full-device encryption; multi-core processor support; MTP/PTP media transfer.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Fragments</b> — reusable, composable UI building blocks.",
+      "<b>Action Bar</b> (<code>ActionBar</code>) for consistent navigation/actions.",
+      "<b>Property animation framework</b> (<code>android.animation</code>).",
+      "<b>Hardware-accelerated 2D rendering</b>; <b>RenderScript</b> compute.",
+      "<b>Loaders</b> for async data; drag-and-drop; rich clipboard.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:12, ver:"3.1", name:"Android 3.1", codename:"Honeycomb", date:"May 10, 2011",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"USB host, resizable widgets, gamepad input.",
+  summary:"Honeycomb's first refinement, adding USB peripherals, resizable home-screen widgets and joystick/gamepad support.",
+  sections:[
+    {t:"Changes",items:[
+      "<b>USB host</b> mode and Open Accessory API for connecting peripherals.",
+      "<b>Resizable home-screen widgets.</b>",
+      "Joystick and gamepad input support; expanded, scrollable Recent Apps.",
+      "Animation and HTTP-streaming improvements.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:13, ver:"3.2", name:"Android 3.2", codename:"Honeycomb", date:"July 15, 2011",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Better screen-size adaptation; the 'smallest width' qualifiers.",
+  summary:"The last Honeycomb release, focused on supporting a wider range of tablet sizes and the screens of early Google TV hardware.",
+  sections:[
+    {t:"Changes",items:[
+      "New <b>screen-size resource qualifiers</b> (e.g. <code>sw600dp</code>) for precise layout targeting.",
+      "Screen-compatibility zoom for fixed-size apps on larger displays.",
+      "Extended API for managing screen support across devices.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:14, ver:"4.0", name:"Android 4.0", codename:"Ice Cream Sandwich", date:"October 18, 2011",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Phone + tablet unified; Roboto, Android Beam, Face Unlock.",
+  summary:"Ice Cream Sandwich merged the phone and tablet code into one platform and gave Android the look — Roboto type, on-screen buttons, Holo everywhere — that defined it for years.",
+  sections:[
+    {t:"Platform",items:[
+      "Unified phone/tablet UI with the <b>Roboto</b> font and on-screen navigation buttons.",
+      "<b>Face Unlock</b>; <b>Android Beam</b> (NFC content sharing); data-usage controls.",
+      "Resizable widgets on phones; redesigned People/contacts, Calendar and Camera (zero shutter lag, panorama).",
+      "System screenshots; Wi-Fi Direct; built-in spell checker.",
+    ]},
+    {t:"Developer APIs",items:[
+      "Hardware-accelerated 2D rendering on by default; <b>GridLayout</b> and <b>TextureView</b>.",
+      "<b>Social, Calendar and Contacts providers</b>; <b>VPN API</b>.",
+      "<b>SpellCheckerService</b>; <b>Android Beam</b> NDEF push; isolated processes.",
+      "Bluetooth Health Devices (HDP); calendar provider; improved accessibility.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:15, ver:"4.0.3", name:"Android 4.0.3", codename:"Ice Cream Sandwich", date:"December 16, 2011",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"ICS refinements: Social Stream, calendar, accessibility.",
+  summary:"A polish release that broadened the most widely deployed ICS APIs.",
+  sections:[
+    {t:"Changes",items:[
+      "<b>Social Stream API</b> in the Contacts provider.",
+      "Calendar provider, accessibility, and camera API refinements; database and graphics fixes.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:16, ver:"4.1", name:"Android 4.1", codename:"Jelly Bean", date:"July 9, 2012",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Project Butter (60fps), expandable notifications, Google Now.",
+  summary:"Jelly Bean was about feel. 'Project Butter' synchronised drawing to vsync for a fluid 60fps, while notifications became rich and actionable.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Project Butter</b> — vsync, triple buffering and CPU input boost for smooth, responsive UI.",
+      "<b>Expandable, actionable notifications</b> with big-text/inbox/image styles.",
+      "<b>Google Now</b>; resizable app widgets; offline voice typing.",
+      "Full <b>bi-directional text and RTL layout</b> support; accessibility gestures.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>NotificationCompat</b> rich styles and actions.",
+      "<b>MediaCodec</b> — low-level access to codecs.",
+      "External-display <b>Presentation</b> API; Android Beam for large payloads over Bluetooth; multichannel/USB audio.",
+    ]},
+  ],
+  related:["notif-channels","media","performance"]
+},
+{
+  api:17, ver:"4.2", name:"Android 4.2", codename:"Jelly Bean", date:"November 13, 2012",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Multiple users, lock-screen widgets, Daydream, Photo Sphere.",
+  summary:"The second Jelly Bean added multi-user tablets, a screensaver framework and the beginnings of serious sandboxing (SELinux, app verification).",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Multiple user accounts</b> on tablets; lock-screen widgets.",
+      "<b>Daydream</b> screensavers; Quick Settings; <b>Photo Sphere</b> camera; gesture typing.",
+      "<b>Miracast</b> wireless display; always-on VPN; app verification; premium-SMS confirmation.",
+      "<b>SELinux</b> introduced (permissive mode).",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>DisplayManager</b> and external/secondary display APIs.",
+      "Nested fragments; RenderScript compute via GPU; <b>DreamService</b> (Daydream).",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:18, ver:"4.3", name:"Android 4.3", codename:"Jelly Bean", date:"July 24, 2013",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Bluetooth Low Energy, OpenGL ES 3.0, restricted profiles.",
+  summary:"The final Jelly Bean unlocked Bluetooth LE — the basis of wearables and beacons — and modern graphics with OpenGL ES 3.0.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Bluetooth Low Energy (BLE)</b> and Bluetooth AVRCP 1.3.",
+      "<b>Restricted profiles</b> on tablets (limited user accounts).",
+      "Dialpad autocomplete; faster user switching; Wi-Fi scan-only location.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>OpenGL ES 3.0</b> for advanced graphics.",
+      "<b>NotificationListenerService</b> — apps can read/act on the notification stream.",
+      "DRM API; VP8 encoding; right-to-left and accessibility improvements.",
+    ]},
+  ],
+  related:["security-keystore"]
+},
+{
+  api:19, ver:"4.4", name:"Android 4.4", codename:"KitKat", date:"October 31, 2013",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"Runs on 512MB devices; SAF; immersive mode; ART preview.",
+  summary:"KitKat (Project Svelte) re-optimised Android to run on low-memory phones, introduced the Storage Access Framework, and shipped ART as an experimental runtime alongside Dalvik.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Project Svelte</b> — runs well on devices with 512MB RAM.",
+      "Translucent system bars and <b>immersive full-screen mode</b>.",
+      "'OK Google' hotword; Hangouts as default SMS; cloud printing; redesigned phone/contacts.",
+      "<b>Host Card Emulation (HCE)</b> — NFC payments without a secure element.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Storage Access Framework</b> (document providers, <code>ACTION_OPEN_DOCUMENT</code>).",
+      "<b>Transitions framework</b> (Scenes / <code>android.transition</code>).",
+      "Step-counter / step-detector hardware sensors and sensor batching; IR blaster API; screen recording (via adb).",
+      "Chromium-based WebView; RenderScript via the NDK; drawable tinting.",
+      "<b>ART runtime available as a developer preview</b> (Dalvik remained the default).",
+      "Apps restricted to their own directory on secondary/external storage.",
+    ]},
+  ],
+  related:["art","scoped-storage","location-sensors"]
+},
+{
+  api:20, ver:"4.4W", name:"Android 4.4W", codename:"KitKat (Wear)", date:"June 25, 2014",
+  era:"Maturing the platform (2011–2013)",
+  highlight:"The first Android Wear platform, for watches.",
+  summary:"A KitKat-based branch built specifically for the first Android Wear smartwatches, with its own notification-centric UI and APIs.",
+  sections:[
+    {t:"Changes",items:[
+      "First release of the <b>Android Wear</b> platform for watch form factors.",
+      "Wearable notification extensions, watch-face foundations, and companion-app pairing.",
+    ]},
+  ],
+  related:["form-factors"]
+},
+{
+  api:21, ver:"5.0", name:"Android 5.0", codename:"Lollipop", date:"November 12, 2014",
+  era:"The modern era (2014–2018)",
+  highlight:"Material Design, ART becomes default, 64-bit, JobScheduler.",
+  summary:"A landmark release. Material Design reset Android's visual identity, ART replaced Dalvik for good, and the platform spread to TV, Auto and Wear. JobScheduler began the long campaign to tame background work.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Material Design</b> — elevation, shadows, ripples, vector drawables and bold motion.",
+      "<b>Heads-up and lock-screen notifications</b> with priority/visibility controls.",
+      "Document-centric Recents (Overview); guest and multiple users on phones; screen pinning; Smart Lock.",
+      "Android expands to <b>TV, Auto and Wear</b>; device encryption on by default.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>ART becomes the default runtime</b> (ahead-of-time compilation); <b>64-bit</b> support.",
+      "<b>Project Volta</b>: the <b>JobScheduler</b> API and Battery Historian.",
+      "<b>Camera2</b> API (manual controls, RAW); <b>MediaProjection</b> screen capture.",
+      "<b>RecyclerView</b>, <b>CardView</b>, Palette, and the Material support libraries; <b>Toolbar</b> widget.",
+      "OpenGL ES 3.1 + Android Extension Pack; managed profiles for <b>Android for Work</b>; updatable WebView via Play.",
+    ]},
+  ],
+  related:["art","background-limits","form-factors","background-work"]
+},
+{
+  api:22, ver:"5.1", name:"Android 5.1", codename:"Lollipop", date:"March 9, 2015",
+  era:"The modern era (2014–2018)",
+  highlight:"Dual-SIM, HD Voice, Device Protection.",
+  summary:"A stability-focused Lollipop update that added carrier and anti-theft features.",
+  sections:[
+    {t:"Changes",items:[
+      "Multiple-SIM support; HD voice (where supported).",
+      "<b>Device Protection</b> — factory-reset protection tied to the Google account.",
+      "Join Wi-Fi and pair Bluetooth from Quick Settings; performance/stability fixes.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:23, ver:"6.0", name:"Android 6.0", codename:"Marshmallow", date:"October 5, 2015",
+  era:"The modern era (2014–2018)",
+  highlight:"Runtime permissions, Doze & App Standby, fingerprint API.",
+  summary:"One of the most consequential releases for users and developers. Permissions moved from install-time to runtime, and Doze plus App Standby began aggressively reclaiming battery from idle apps.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Runtime permissions</b> — dangerous permissions are requested in context and can be revoked.",
+      "<b>Doze</b> and <b>App Standby</b> — deep sleep and throttling for idle devices and unused apps.",
+      "Native <b>fingerprint</b> authentication; <b>adoptable storage</b> (adopt an SD card as internal).",
+      "<b>Now on Tap</b> contextual assist; <b>Direct Share</b>; native <b>USB-C</b>; 4K display mode.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>requestPermissions()</b> runtime flow; <b>FingerprintManager</b>.",
+      "<b>Auto Backup for Apps</b> (automatic cloud backup of app data).",
+      "<b>App Links</b> — auto-verified <code>http(s)</code> deep links.",
+      "Floating text-selection toolbar with custom <b>text processing actions</b>; Assist API; MIDI support.",
+      "The Apache HTTP client library is removed.",
+    ]},
+  ],
+  related:["runtime-permissions","doze","permission-timeline"]
+},
+{
+  api:24, ver:"7.0", name:"Android 7.0", codename:"Nougat", date:"August 22, 2016",
+  era:"The modern era (2014–2018)",
+  highlight:"Multi-window, bundled notifications + direct reply, Vulkan, Direct Boot.",
+  summary:"Nougat brought true multitasking with split-screen, overhauled notifications with grouping and inline reply, added the Vulkan graphics API, and tightened background behaviour.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Multi-window</b>: split-screen on phones, freeform on some devices, picture-in-picture on TV.",
+      "<b>Bundled/grouped notifications</b> with <b>direct (inline) reply</b> and custom views.",
+      "Data Saver; quick app switching (double-tap Recents); multi-locale support.",
+      "<b>Seamless A/B system updates</b>; redesigned Settings with suggestions.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Vulkan</b> graphics API; hybrid JIT+AOT compilation in ART (faster installs, smaller footprint).",
+      "<b>Direct Boot</b> — apps can run before first unlock using device-encrypted storage; file-based encryption.",
+      "<b>Quick Settings tile API</b> (<code>TileService</code>); Network Security Config; key attestation; scoped directory access.",
+      "<b>FileProvider required</b> for sharing files — passing <code>file://</code> URIs now throws (use <code>content://</code>).",
+      "Implicit broadcasts like <code>CONNECTIVITY_ACTION</code> no longer delivered to manifest-registered receivers.",
+    ]},
+  ],
+  related:["background-limits","doze","networking","ipc","security-keystore"]
+},
+{
+  api:25, ver:"7.1", name:"Android 7.1", codename:"Nougat", date:"October 4, 2016",
+  era:"The modern era (2014–2018)",
+  highlight:"App shortcuts, round icons, image keyboard.",
+  summary:"Shipped first on the Pixel. Its headline developer feature, app shortcuts, became a staple of the launcher.",
+  sections:[
+    {t:"Changes",items:[
+      "<b>App shortcuts</b> (static and dynamic) via <b>ShortcutManager</b>.",
+      "Round app icon resources; image/GIF keyboard support (Commit Content API).",
+      "Fingerprint swipe gestures; storage-manager intent; enhanced wallpaper metadata.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:26, ver:"8.0", name:"Android 8.0", codename:"Oreo", date:"August 21, 2017",
+  era:"The modern era (2014–2018)",
+  highlight:"Notification channels, background limits, autofill, Project Treble, adaptive icons.",
+  summary:"Oreo reorganised notifications around user-controllable channels, clamped down hard on background execution and location, and — under the hood — re-architected Android with Project Treble to speed up updates.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Notification channels</b>, dots/badges, snoozing and timeouts.",
+      "<b>Picture-in-picture</b> on phones; <b>adaptive icons</b>; autofill for any app.",
+      "Wide-gamut color for apps; AAC/LDAC over Bluetooth; Google Play Protect.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Background execution limits</b> and <b>background location limits</b> for apps not in the foreground.",
+      "<b>Autofill framework</b> (<code>AutofillService</code>); <b>downloadable fonts</b> and fonts in XML; EmojiCompat.",
+      "<b>Project Treble</b> — a stable vendor interface that separates the OS from hardware code.",
+      "Java 8 language APIs (incl. <code>java.time</code>); concurrent compacting GC; <b>TextClassifier</b> / smart text selection; autosizing TextView; pinned shortcuts/widgets.",
+    ]},
+  ],
+  related:["notif-channels","background-limits","treble","kotlin","build-system"]
+},
+{
+  api:27, ver:"8.1", name:"Android 8.1", codename:"Oreo", date:"December 5, 2017",
+  era:"The modern era (2014–2018)",
+  highlight:"Neural Networks API; Android Go edition.",
+  summary:"A point release that brought on-device machine-learning acceleration and a configuration tuned for very low-end phones.",
+  sections:[
+    {t:"Changes",items:[
+      "<b>Neural Networks API (NNAPI)</b> — hardware-accelerated on-device ML.",
+      "<b>Android Oreo (Go edition)</b> for entry-level devices.",
+      "Shared memory API; programmatic Safe Browsing in WebView; notification-dismiss reasons; Bluetooth battery level for paired devices.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:28, ver:"9", name:"Android 9", codename:"Pie", date:"August 6, 2018",
+  era:"The modern era (2014–2018)",
+  highlight:"Adaptive Battery, gesture nav, display cutouts, BiometricPrompt, hidden-API limits.",
+  summary:"Pie leaned into on-device ML for battery and brightness, introduced gesture navigation and notch support, and started restricting apps from using private, non-SDK interfaces.",
+  sections:[
+    {t:"Platform",items:[
+      "<b>Adaptive Battery</b> and <b>Adaptive Brightness</b> (on-device ML); App Standby Buckets.",
+      "Gesture navigation; <b>display cutout (notch)</b> support; Digital Wellbeing.",
+      "Privacy: idle apps lose access to camera, mic and sensors; restricted call-log and phone-number access.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>BiometricPrompt</b> — one unified system dialog for fingerprint/face/etc.",
+      "<b>Slices</b> and App Actions; <b>ImageDecoder</b> / AnimatedImageDrawable; text Magnifier.",
+      "Multi-camera API, HDR (VP9) and <b>HEIF</b> images; Wi-Fi RTT indoor positioning.",
+      "<b>Restrictions on non-SDK (hidden) interfaces</b> begin; cleartext HTTP blocked by default for apps targeting 28; TLS by default; StrongBox keystore; Protected Confirmation.",
+    ]},
+  ],
+  related:["doze","permission-timeline","security-keystore","networking"]
+},
+{
+  api:29, ver:"10", name:"Android 10", codename:"(Quince Tart)", date:"September 3, 2019",
+  era:"The privacy era (2019–present)",
+  highlight:"Scoped storage, system dark theme, gesture nav, Project Mainline.",
+  summary:"The first release without a public dessert name. It made privacy the headline — scoped storage, finer location control, randomized MAC — and let Google update core components straight through the Play Store via Project Mainline.",
+  sections:[
+    {t:"Platform",items:[
+      "System-wide <b>dark theme</b>; full <b>gesture navigation</b>; foldable support.",
+      "<b>Live Caption</b>; Smart Reply across notifications; <b>Bubbles</b> (preview); sharing shortcuts; settings panels.",
+    ]},
+    {t:"Privacy & security",items:[
+      "<b>Scoped storage</b> — apps get a sandboxed view of shared storage via MediaStore.",
+      "<b>'Allow only while using the app'</b> location option; background location restricted.",
+      "Randomized MAC address by default; restricted access to non-resettable identifiers (IMEI); limits on background activity starts.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Project Mainline</b> — modular system components updated via Google Play.",
+      "Thermal API; audio playback capture; native MIDI; ANGLE; Wi-Fi suggestion/network-request APIs; TLS 1.3 default; NNAPI 1.2.",
+    ]},
+  ],
+  related:["scoped-storage","permission-timeline"]
+},
+{
+  api:30, ver:"11", name:"Android 11", codename:"(Red Velvet Cake)", date:"September 8, 2020",
+  era:"The privacy era (2019–present)",
+  highlight:"One-time permissions, auto-reset, conversations & bubbles, scoped storage enforced.",
+  summary:"Android 11 pushed privacy further with one-time and auto-resetting permissions, organised messaging into a dedicated conversation space, and turned scoped storage from opt-in into a requirement.",
+  sections:[
+    {t:"Privacy & security",items:[
+      "<b>One-time permissions</b> ('Only this time') for location, mic and camera.",
+      "<b>Auto-reset</b> of permissions for apps you stop using.",
+      "Background location requires a separate request and extra review; <b>scoped storage enforced</b>.",
+      "<b>Package visibility</b> — the <code>&lt;queries&gt;</code> manifest element controls which other apps you can see.",
+    ]},
+    {t:"Platform",items:[
+      "<b>Conversations</b> section in notifications; <b>Bubbles</b> GA; built-in screen recorder; media controls and <b>device controls</b> in Quick Settings.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>IME / WindowInsets animation</b> control and synchronized keyboard transitions.",
+      "<b>ApplicationExitInfo</b> (app-exit reasons); data-access auditing; foldable hinge-angle APIs; variable refresh-rate APIs; resource loaders; biometric auth strength classes; NNAPI 1.3.",
+    ]},
+  ],
+  related:["scoped-storage","permission-timeline"]
+},
+{
+  api:31, ver:"12", name:"Android 12", codename:"(Snow Cone)", date:"October 4, 2021",
+  era:"The privacy era (2019–present)",
+  highlight:"Material You / dynamic color, splash screens, privacy dashboard, approximate location.",
+  summary:"A major visual reinvention. Material You generates a palette from your wallpaper, while a privacy dashboard, mic/camera indicators and an approximate-location option hand users more control.",
+  sections:[
+    {t:"Platform & design",items:[
+      "<b>Material You</b> with <b>dynamic color</b> themed from the wallpaper; redesigned widgets and notifications.",
+      "<b>Privacy dashboard</b>; mic & camera indicators and global toggles; clipboard-access alerts.",
+      "One-handed mode; scrolling screenshots; game mode/dashboard; rich haptics.",
+    ]},
+    {t:"Privacy & security",items:[
+      "<b>Approximate location</b> — users can grant coarse instead of precise location.",
+      "<b>Nearby device permissions</b> (Bluetooth scanning without location); app hibernation.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Splash Screen API</b> (standardised app launch); AVIF images; compatible media transcoding; performance class.",
+      "Stretch overscroll; rounded-corner APIs; <b>exact-alarm</b> permission; <b>PendingIntent mutability must be declared</b>; foreground-service starts from the background restricted; notification trampolines restricted.",
+      "Bluetooth LE Audio and UWB APIs.",
+    ]},
+  ],
+  related:["permission-timeline"]
+},
+{
+  api:32, ver:"12L", name:"Android 12L", codename:"(Snow Cone v2)", date:"March 7, 2022",
+  era:"The privacy era (2019–present)",
+  highlight:"Large-screen polish: tablets, foldables, Chromebooks.",
+  summary:"A feature drop tuned for big screens — two-column system UI, a taskbar and better multitasking — ahead of a wave of tablets and foldables.",
+  sections:[
+    {t:"Changes",items:[
+      "Two-column layouts for the notification shade, Quick Settings and lock screen on large screens.",
+      "<b>Taskbar</b> for fast app switching; improved drag-and-drop split-screen multitasking.",
+      "Better compatibility behaviour for apps not yet optimised for large screens; minor API additions.",
+    ]},
+  ],
+  related:[]
+},
+{
+  api:33, ver:"13", name:"Android 13", codename:"(Tiramisu)", date:"August 15, 2022",
+  era:"The privacy era (2019–present)",
+  highlight:"Notification permission, photo picker, per-app language, granular media permissions.",
+  summary:"Android 13 made notifications opt-in, replaced broad storage access with a privacy-preserving photo picker and per-type media permissions, and added per-app languages and themed icons.",
+  sections:[
+    {t:"Privacy & security",items:[
+      "<b>POST_NOTIFICATIONS runtime permission</b> — apps must ask before showing notifications.",
+      "<b>Photo picker</b> — let users share specific photos/videos without any storage permission.",
+      "<b>Granular media permissions</b> (<code>READ_MEDIA_IMAGES/VIDEO/AUDIO</code>) replace broad storage access.",
+      "<b>Nearby Wi-Fi devices</b> permission (without location); clipboard auto-clear; safer receiver/intent export rules.",
+    ]},
+    {t:"Platform",items:[
+      "<b>Per-app language</b> preferences; <b>themed app icons</b> (Material You for all icons).",
+      "Predictive back gesture (developer preview/opt-in); Quick Settings placement API; foreground-services task manager.",
+    ]},
+    {t:"Developer APIs",items:[
+      "Programmable shaders via <b>AGSL RuntimeShader</b>; Bluetooth LE Audio; MIDI 2.0 over USB; spatial audio with head tracking; COLRv1 color fonts; ART updates shipped via Mainline.",
+    ]},
+  ],
+  related:["permission-timeline","scoped-storage","notif-channels"]
+},
+{
+  api:34, ver:"14", name:"Android 14", codename:"(Upside Down Cake)", date:"October 4, 2023",
+  era:"The privacy era (2019–present)",
+  highlight:"Partial photo access, mandatory foreground-service types, Credential Manager, predictive back animations.",
+  summary:"Android 14 let users grant access to just some photos, required apps to declare why they run foreground services, brought passkeys to the platform via Credential Manager, and turned on cross-activity predictive-back animations.",
+  sections:[
+    {t:"Privacy & security",items:[
+      "<b>Partial photo/video access</b> — 'Select photos' grants only chosen items.",
+      "<b>Foreground service types are mandatory</b> — declare a type (location, camera, data-sync, etc.) for each.",
+      "Implicit-intent and background-activity-launch restrictions tightened; minimum installable target raised to API 23.",
+    ]},
+    {t:"Platform",items:[
+      "<b>Predictive back</b> system animations across activities; <b>Health Connect</b> bundled into the OS.",
+      "Regional preferences (temperature units, first day of week); grammatical-inflection API; non-linear font scaling up to 200%; <b>Ultra HDR</b> images; app cloning support.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Credential Manager</b> — unified passkeys and sign-in.",
+      "Camera extensions and low-light boost; lossless USB audio; runtime-registered receivers must declare exported state; OpenJDK 17 updates via Mainline.",
+    ]},
+  ],
+  related:["permission-timeline","background-limits"]
+},
+{
+  api:35, ver:"15", name:"Android 15", codename:"(Vanilla Ice Cream)", date:"September 3, 2024",
+  era:"The privacy era (2019–present)",
+  highlight:"Private Space, partial screen recording, edge-to-edge by default, 16 KB pages, predictive back default.",
+  summary:"Android 15 added a locked, hidden Private Space for sensitive apps, let you record or share a single app instead of the whole screen, and made several developer behaviours — edge-to-edge layout, predictive back — the default for apps that target it.",
+  sections:[
+    {t:"Privacy & security",items:[
+      "<b>Private Space</b> — a separate, lockable, hideable area for sensitive apps.",
+      "<b>Partial screen sharing/recording</b> — capture just one app window.",
+      "Sensitive-notification protection (hide one-time codes during screen share); enhanced PIN privacy on the lock screen; screen-recording detection callback.",
+    ]},
+    {t:"Platform",items:[
+      "<b>App archiving</b> — free space by removing an app's code while keeping its data.",
+      "Satellite connectivity support; NFC enhancements (observe mode, wallet); improved braille and accessibility.",
+    ]},
+    {t:"Developer APIs",items:[
+      "<b>Edge-to-edge enforced by default</b> for apps targeting API 35; <b>predictive back enabled by default</b> for those apps.",
+      "<b>16 KB memory page size</b> support (prepare native code for new hardware).",
+      "Foreground-service changes (data-sync timeout, new media-processing type); camera low-light boost and in-app controls; widget preview generation; loudness control (CTA-2075).",
+      "Minimum target API for new installs raised to 24.",
+    ]},
+  ],
+  related:["scoped-storage","background-limits","permission-timeline"]
+},
+{
+  api:36, ver:"16", name:"Android 16", codename:"(Baklava)", date:"June 10, 2025",
+  era:"The privacy era (2019–present)",
+  highlight:"Material 3 Expressive, Live Updates notifications, desktop windowing, adaptive layouts required, local-network permission.",
+  summary:"The first release on Google's new faster cadence (a major version in Q2, a minor SDK drop in Q4). It previews the Material 3 Expressive design, adds progress-style 'Live Updates' notifications, brings desktop-style windowing to large screens, and requires apps to adapt to resizing on big screens.",
+  sections:[
+    {t:"Platform & design",items:[
+      "<b>Material 3 Expressive</b> visual refresh (motion, color and shape) begins rolling out.",
+      "<b>Live Updates</b> — <code>Notification.ProgressStyle</code> for ride-share/delivery-style progress.",
+      "<b>Desktop-style windowing</b> for large screens and connected displays; improved multi-window.",
+      "Advanced Protection mode; improved hearing-device (LE audio) support.",
+    ]},
+    {t:"Behaviour changes (target API 36)",items:[
+      "<b>Adaptive layouts required</b> — apps can no longer lock orientation/resizing on large screens (>600dp).",
+      "<b>Edge-to-edge can no longer be opted out of</b>; text-scaling and spacing become consistent (some font attributes ignored).",
+      "Default hardening against <b>intent-redirection</b> attacks.",
+    ]},
+    {t:"Privacy & security",items:[
+      "<b>Local Network Protection</b> — a new runtime permission gates access to devices on the LAN (opt-in in Android 16; enforced for apps targeting Android 17+).",
+      "Auto-revoke of permissions for long-unused apps; improved Bluetooth bond-loss handling (<code>ACTION_KEY_MISSING</code>, <code>ACTION_ENCRYPTION_CHANGE</code>).",
+    ]},
+    {t:"Developer APIs",items:[
+      "Professional camera controls (hybrid auto-exposure, precise color temperature/tint, night-mode scene detection); enhanced photo picker (cloud media, search).",
+      "Ranging APIs; Health Connect <b>health records (FHIR)</b>; vertical text rendering support; JobScheduler and ART optimisations.",
+    ]},
+  ],
+  related:["permission-timeline","background-limits"]
+},
+{
+  api:37, ver:"17", name:"Android 17", codename:"(Cinnamon Bun)", date:"In beta — stable expected mid-2026",
+  era:"The privacy era (2019–present)",
+  highlight:"In development. Continuous 'Canary' builds replace Developer Previews.",
+  summary:"Android 17 is the next major release, in beta as of spring 2026 and expected to reach stable around the middle of the year. Specifics are still moving, so this page tracks what is known rather than a final feature list.",
+  sections:[
+    {t:"What's known",items:[
+      "API level <b>37</b>; internal codename <b>'Cinnamon Bun'</b>.",
+      "Traditional Developer Previews are <b>discontinued in favour of continuously updated 'Canary' builds</b> — an always-on testing channel.",
+      "Continues the two-part cadence: a major release around Q2 with a planned <b>minor SDK release (API 37.1)</b> in Q4 2026.",
+    ]},
+    {t:"Note",items:[
+      "Because the release is pre-stable, treat any feature list elsewhere as provisional until the final platform ships.",
+    ]},
+  ],
+  related:[]
+},
+];
+
+/* ============================================================
+   DEEP-DIVE TOPICS
+   ============================================================ */
+const TOPICS = [
+/* ---------- FOUNDATIONS ---------- */
+{
+  id:"component-model",
+  title:"The app & component model",
+  since:"API 1 \u00b7 the foundation of every Android app",
+  blurb:"Activities, services, broadcast receivers, content providers and the intents that bind them \u2014 the architecture that has survived, mostly intact, since 2008.",
+  body:[
+    {h:"Four component types", p:"Android never had a single <code>main()</code>. An app is a bag of components the system can start independently: an <b>Activity</b> (one screen), a <b>Service</b> (background work with no UI), a <b>BroadcastReceiver</b> (responds to system or app events), and a <b>ContentProvider</b> (exposes data to other apps). Each is declared in <code>AndroidManifest.xml</code>, and the OS \u2014 not the app \u2014 decides when to instantiate and destroy them."},
+    {h:"Intents are the glue", p:"Components don\u2019t call each other directly; they send <b>Intents</b>. An <b>explicit</b> intent names a target class. An <b>implicit</b> intent describes an action and lets the system find a handler, which is how \u201Copen this URL\u201D or \u201Cshare this image\u201D works across apps."},
+    {h:"", p:"", code:"// Explicit: start a specific screen\nstartActivity(new Intent(this, DetailActivity.class)\n    .putExtra(\"itemId\", 42));\n\n// Implicit: let any capable app handle it\nstartActivity(new Intent(Intent.ACTION_VIEW,\n    Uri.parse(\"https://example.com\")));"},
+    {h:"The manifest as a contract", p:"The manifest declares components, the permissions an app needs, intent filters (what implicit intents a component accepts), the min/target/compile SDK levels, and hardware/feature requirements. The system reads it before any code runs, which is how Android can launch a single component of an app it has never started."},
+    {h:"Tasks and the back stack", p:"Activities stack into <b>tasks</b>. Launch modes (<code>standard</code>, <code>singleTop</code>, <code>singleTask</code>, <code>singleInstance</code>) and intent flags control whether a new instance is created or an existing one reused \u2014 the machinery behind the Back button and Recents."},
+    {h:"How it tightened over time", p:"The model stayed but its edges were fenced in: implicit broadcasts like <code>CONNECTIVITY_ACTION</code> stopped waking manifest receivers in <b>Android 7.0</b>; <b>package visibility</b> (the <code>&lt;queries&gt;</code> element) limited which other apps you can even see in <b>Android 11</b>; components must explicitly set <code>android:exported</code> from <b>Android 12</b>; and intent-redirection hardening became default in <b>Android 16</b>."},
+  ],
+  links:[{t:"Android 1.0",to:"#/v/1"},{t:"Activity & fragment lifecycle",to:"#/topic/lifecycle"}]
+},
+{
+  id:"lifecycle",
+  title:"Activity & fragment lifecycle",
+  since:"API 1 (activities) \u00b7 API 11 (fragments) \u00b7 Jetpack lifecycle since 2017",
+  blurb:"Why Android code is full of onCreate / onResume / onPause, what configuration changes and process death do to you, and how Jetpack tamed it.",
+  body:[
+    {h:"The activity states", p:"Because the system creates and destroys components on its own schedule, an Activity moves through callbacks you override: <code>onCreate</code> \u2192 <code>onStart</code> \u2192 <code>onResume</code> (now interactive) \u2192 <code>onPause</code> \u2192 <code>onStop</code> \u2192 <code>onDestroy</code>. Resources are acquired on the way up and released on the way down."},
+    {h:"", p:"", code:"@Override protected void onCreate(Bundle state) {\n  super.onCreate(state);\n  setContentView(R.layout.main);\n}\n@Override protected void onResume() { super.onResume(); /* start camera */ }\n@Override protected void onPause()  { super.onPause();  /* release it */ }"},
+    {h:"Configuration changes and process death", p:"A rotation or theme change destroys and recreates the Activity by default; the system also kills your whole process when memory is tight. Two different mechanisms restore state: <code>onSaveInstanceState(Bundle)</code> for small transient UI state, and (later) <code>ViewModel</code> for in-memory data that should survive a config change. Anything not saved is gone."},
+    {h:"Fragments \u2014 powerful and notoriously fiddly", p:"<b>Fragments</b> (Android 3.0, back-ported via the support library) let multiple reusable UI pieces share an Activity \u2014 essential for tablets. But they brought their own lifecycle, a separate view lifecycle, and a fragment manager with its own back stack, which made ordering bugs common. Much later guidance pushed a single-Activity, many-fragments (or Compose) structure with the Navigation component."},
+    {h:"Jetpack lifecycle-aware components", p:"From 2017 the <b>Architecture Components</b> reframed all this: <code>LifecycleOwner</code>/<code>LifecycleObserver</code> let other objects react to lifecycle events instead of every Activity hand-wiring start/stop; <code>LiveData</code> and later <code>StateFlow</code> deliver data only while the UI is active; <code>ViewModel</code> holds state across config changes; and the <b>Activity Result APIs</b> replaced the old <code>onActivityResult</code>/<code>requestCode</code> dance."},
+  ],
+  links:[{t:"Android 3.0 (Fragments)",to:"#/v/11"},{t:"Jetpack & AndroidX",to:"#/topic/jetpack"}]
+},
+/* ---------- UI / RUNTIME / GRAPHICS ---------- */
+{
+  id:"material-design",
+  title:"Design language: Holo \u2192 Material \u2192 Material You",
+  since:"Holo API 11 \u00b7 Material API 21 \u00b7 Material You API 31 \u00b7 M3 Expressive API 36",
+  blurb:"The visual systems that defined how Android looks, and the APIs each one handed developers.",
+  body:[
+    {h:"Before: no system", p:"Early Android (1.x\u20132.x) had a plain, inconsistent look and left styling largely to apps and OEM skins. There was no shared design language to build against."},
+    {h:"Holo (3.0 / 4.0)", p:"<b>Honeycomb</b> introduced <b>Holo</b> \u2014 the dark, blue-accented theme \u2014 and <b>Ice Cream Sandwich</b> brought it to phones with the <b>Roboto</b> typeface and the <b>Action Bar</b>. For the first time apps had a consistent, system-provided theme (<code>Theme.Holo</code>)."},
+    {h:"Material Design (5.0)", p:"<b>Lollipop</b> reset everything with <b>Material Design</b>: a metaphor of layered paper with <b>elevation</b> and shadows, bold color, and meaningful motion. New primitives shipped: <code>RippleDrawable</code> touch feedback, <b>vector drawables</b>, the <code>elevation</code>/<code>translationZ</code> properties, activity transitions, and the <code>Theme.Material</code> family. The <b>Design Support Library</b> (then Material Components) back-ported widgets \u2014 <code>FloatingActionButton</code>, <code>Snackbar</code>, <code>BottomNavigationView</code>, <code>TextInputLayout</code> \u2014 to older versions."},
+    {h:"Material You / Material 3 (12)", p:"<b>Android 12</b> introduced <b>Material You</b> with <b>dynamic color</b>: the system extracts a palette from the user\u2019s wallpaper and exposes it as theme attributes, so apps can recolor themselves to match the device. Material 3 components and the <code>dynamicColor</code> support made this opt-in for apps."},
+    {h:"Material 3 Expressive (16)", p:"<b>Android 16</b> began rolling out <b>Material 3 Expressive</b>, a refresh emphasizing motion, springy interactions, shape and emphasis. Alongside the platform, <b>Jetpack Compose</b> became the recommended way to consume Material, replacing XML themes/styles with composable APIs."},
+  ],
+  links:[{t:"Android 5.0 (Material)",to:"#/v/21"},{t:"Android 12 (Material You)",to:"#/v/31"},{t:"Android 16 (M3 Expressive)",to:"#/v/36"}]
+},
+{
+  id:"art",
+  title:"The runtime: Dalvik \u2192 ART",
+  since:"Dalvik API 1 \u00b7 ART preview API 19 \u00b7 default API 21 \u00b7 Mainline module API 31",
+  blurb:"How Android executes your code \u2014 from a register VM with JIT, to ahead-of-time compilation, to a hybrid that profiles real usage.",
+  body:[
+    {h:"Dalvik and .dex", p:"Java/Kotlin source compiles to <code>.dex</code> (Dalvik Executable) bytecode, historically run by the <b>Dalvik</b> VM, a register-based machine tuned for low memory. Each app runs in its own process, forked from the <b>Zygote</b> \u2014 a warm, pre-initialized VM \u2014 so launches are cheap."},
+    {h:"JIT (Froyo)", p:"<b>Android 2.2</b> added a <b>just-in-time</b> compiler that translated hot bytecode to native code as the app ran. Faster, but it spent CPU and battery compiling on every run and held the result only in memory."},
+    {h:"ART arrives (4.4 \u2192 5.0)", p:"<b>KitKat</b> shipped the <b>Android Runtime (ART)</b> as an opt-in developer preview, with Dalvik still default. <b>Android 5.0 (Lollipop)</b> made ART the default runtime and removed Dalvik. Early ART used <b>ahead-of-time (AOT)</b> compilation: apps compiled to native code at <i>install</i> time, so they launched faster and ran more efficiently \u2014 at the cost of slow installs and extra storage. ART also brought 64-bit support and a better, less janky garbage collector."},
+    {h:"The hybrid model (7.0)", p:"<b>Nougat</b> made compilation smarter: install quickly with no full AOT, run via a JIT that <b>profiles</b> which methods are hot, then AOT-compile just those paths later while the device is idle and charging. Profiles can even be shared via Play (\u201Ccloud profiles\u201D) so a fresh install is fast on day one. This is still the model today."},
+    {h:"ART as a Mainline module (12)", p:"From <b>Android 12</b>, ART itself ships as an updatable <b>Mainline</b> module, so runtime, compiler and core-library improvements arrive through Google Play system updates rather than waiting for a full OS release."},
+  ],
+  links:[{t:"Android 4.4 (ART preview)",to:"#/v/19"},{t:"Android 5.0 (ART default)",to:"#/v/21"},{t:"Modular Android & updates",to:"#/topic/treble"}]
+},
+{
+  id:"graphics",
+  title:"Graphics & rendering",
+  since:"API 1 \u2192 today (software canvas to Vulkan and AGSL)",
+  blurb:"From CPU-drawn views to hardware-accelerated UI, evolving OpenGL ES versions, the rise and fall of RenderScript, and Vulkan.",
+  body:[
+    {h:"Software, then hardware-accelerated UI", p:"Originally the view system drew on the CPU via <code>Canvas</code>. <b>Android 3.0</b> introduced <b>hardware-accelerated 2D rendering</b> for the UI, and <b>Android 4.0</b> made it the default \u2014 view drawing is recorded into display lists and executed on the GPU, which is what made scrolling and animation smooth."},
+    {h:"OpenGL ES generations", p:"3D and high-performance 2D used <b>OpenGL ES</b>: ES 1.x from the start, <b>ES 2.0</b> (programmable shaders) broadly from <b>2.2</b>, <b>ES 3.0</b> in <b>Android 4.3</b>, and <b>ES 3.1</b> plus the <b>Android Extension Pack</b> in <b>5.0</b>. <code>GLSurfaceView</code> / <code>SurfaceView</code> / <code>TextureView</code> host GL content inside the view tree."},
+    {h:"RenderScript: introduced, then deprecated", p:"<b>Android 3.0</b> added <b>RenderScript</b> for data-parallel compute (image processing, etc.). It never caught on widely and was <b>deprecated in Android 12</b>, with Google steering developers to Vulkan compute and GPU libraries instead."},
+    {h:"Vulkan (7.0)", p:"<b>Nougat</b> brought the <b>Vulkan</b> API \u2014 a low-overhead, explicit graphics/compute API that gives engines fine control over the GPU and threading. It coexists with GL ES; ANGLE later let GL ES run on top of Vulkan for consistency."},
+    {h:"Modern additions", p:"<b>Android 13</b> added <b>AGSL</b> (Android Graphics Shading Language) via <code>RuntimeShader</code>, letting apps write GPU shaders for custom effects on <code>Paint</code>. <code>SurfaceControl</code> and the hardware <code>HardwareBuffer</code> gave finer control over compositing, and wide-gamut/HDR color pipelines arrived from <b>Android 8.0</b> onward."},
+  ],
+  links:[{t:"Android 4.0 (HW accel default)",to:"#/v/14"},{t:"Android 7.0 (Vulkan)",to:"#/v/24"}]
+},
+/* ---------- PRIVACY / PERMISSIONS / STORAGE ---------- */
+{
+  id:"runtime-permissions",
+  title:"Runtime permissions",
+  since:"Introduced in API 23 \u00b7 Android 6.0 Marshmallow",
+  blurb:"How a single install-time prompt became an ongoing, revocable conversation between the user and each app.",
+  body:[
+    {h:"Before: all-or-nothing at install", p:"Through Android 5.1, an app listed every permission in its manifest and the user saw one wall of permissions at install. You accepted the whole list or didn\u2019t install, and once granted, permissions were held forever. There was no way to grant some and deny others, and no way to revoke short of uninstalling."},
+    {h:"Normal vs dangerous", p:"API 23 split permissions by risk. <b>Normal</b> permissions (e.g. <code>INTERNET</code>, <code>VIBRATE</code>) are still granted automatically at install. <b>Dangerous</b> permissions \u2014 location, camera, microphone, contacts, calendar, SMS, phone, storage, body sensors \u2014 must be requested at <b>runtime</b>, in context, and can be denied or revoked later in Settings."},
+    {h:"The request flow", p:"Check first, request if needed, and handle the result \u2014 including the \u201Cdon\u2019t ask again\u201D case, where the system stops showing the dialog and you must guide the user to Settings."},
+    {h:"", p:"", code:"if (checkSelfPermission(CAMERA) != PERMISSION_GRANTED) {\n  if (shouldShowRequestPermissionRationale(CAMERA)) {\n    // explain why, then ask\n  }\n  requestPermissions(new String[]{ CAMERA }, REQ_CAM);\n} else {\n  openCamera();\n}\n// then override onRequestPermissionsResult(...)"},
+    {h:"Special permissions", p:"A few high-power permissions aren\u2019t in the normal/dangerous buckets at all \u2014 <code>SYSTEM_ALERT_WINDOW</code> (draw over other apps), <code>WRITE_SETTINGS</code>, <code>MANAGE_EXTERNAL_STORAGE</code>, exact alarms, \u201Call files\u201D \u2014 each gated behind its own Settings screen reached via a dedicated <code>Settings.ACTION_*</code> intent."},
+    {h:"How it kept tightening", p:"Later releases narrowed access further: \u201Conly while using the app\u201D location (<b>10</b>), one-time grants and auto-reset of unused apps (<b>11</b>), approximate location (<b>12</b>), the notification runtime permission and granular media permissions (<b>13</b>), partial photo access (<b>14</b>), and local-network permission (<b>16</b>). See the permission timeline for the full arc."},
+  ],
+  links:[{t:"Android 6.0 Marshmallow",to:"#/v/23"},{t:"The permission model over time",to:"#/topic/permission-timeline"}]
+},
+{
+  id:"permission-timeline",
+  title:"The permission & privacy model over time",
+  since:"API 23 \u2192 36",
+  blurb:"One timeline of how Android\u2019s permission and privacy model tightened, release by release.",
+  body:[
+    {h:"6.0 Marshmallow (API 23)", p:"<b>Runtime permissions</b> \u2014 dangerous permissions requested in context and revocable. Auto-reset of unused apps and one-time grants don\u2019t exist yet."},
+    {h:"8.0 Oreo (API 26)", p:"Background location throttled to a few updates an hour for apps not in the foreground; background execution limited."},
+    {h:"9 Pie (API 28)", p:"Idle apps lose camera, mic and sensor access; call-log and phone-number access restricted; restrictions on <b>non-SDK (hidden) interfaces</b> begin."},
+    {h:"10 (API 29)", p:"<b>\u201CAllow only while using the app\u201D</b> location; randomized MAC by default; access to non-resettable identifiers (IMEI) cut off; background activity starts limited; <b>scoped storage</b> introduced."},
+    {h:"11 (API 30)", p:"<b>One-time permissions</b> (\u201COnly this time\u201D); <b>auto-reset</b> of permissions for unused apps; background location needs a separate request and review; scoped storage enforced; <b>package visibility</b> (<code>&lt;queries&gt;</code>)."},
+    {h:"12 (API 31)", p:"<b>Approximate location</b> option; mic/camera <b>indicators and toggles</b>; nearby-device (Bluetooth) permission without location; <b>privacy dashboard</b>; clipboard-access alerts."},
+    {h:"13 (API 33)", p:"<b>POST_NOTIFICATIONS</b> runtime permission; <b>photo picker</b>; <b>granular media permissions</b> (<code>READ_MEDIA_IMAGES/VIDEO/AUDIO</code>); nearby Wi-Fi devices permission without location."},
+    {h:"14 (API 34)", p:"<b>Partial photo/video access</b> (\u201CSelect photos\u201D); <b>foreground-service types</b> become mandatory; tighter implicit-intent and background-launch rules."},
+    {h:"15 (API 35)", p:"<b>Private Space</b> for sensitive apps; sensitive-notification protection (hide one-time codes during screen share); screen-recording detection."},
+    {h:"16 (API 36)", p:"<b>Local Network Protection</b> runtime permission (opt-in in Android 16, mandatory for apps targeting Android 17+); auto-revoke for long-unused apps; default intent-redirection hardening."},
+  ],
+  links:[{t:"Runtime permissions",to:"#/topic/runtime-permissions"},{t:"Scoped storage",to:"#/topic/scoped-storage"}]
+},
+{
+  id:"scoped-storage",
+  title:"Scoped storage",
+  since:"Introduced in API 29 \u00b7 Android 10 \u00b7 enforced in API 30 \u00b7 Android 11",
+  blurb:"From apps roaming the whole filesystem to each app seeing a sandboxed slice of shared storage.",
+  body:[
+    {h:"The old model", p:"With <code>READ/WRITE_EXTERNAL_STORAGE</code>, an app could read and write almost anything on shared storage \u2014 your whole photo library, downloads, other apps\u2019 files. Convenient, but a flashlight app could browse your photos."},
+    {h:"Scoped storage", p:"<b>Android 10</b> introduced and <b>Android 11</b> enforced a model where each app owns private <b>app-specific directories</b> and otherwise reaches shared content through <b>MediaStore</b> (images/video/audio) and the <b>Storage Access Framework</b> (documents). Broad raw-path access is gone for ordinary apps."},
+    {h:"What replaced what", p:"App-private files go in <code>getExternalFilesDir()</code> with no permission. Shared media is added or queried via MediaStore; arbitrary files are handed over by the user through the system file/photo pickers (<code>ACTION_OPEN_DOCUMENT</code>, the photo picker)."},
+    {h:"", p:"", code:"// Insert an image into shared storage via MediaStore (no broad permission)\nContentValues v = new ContentValues();\nv.put(MediaStore.Images.Media.DISPLAY_NAME, \"shot.jpg\");\nv.put(MediaStore.Images.Media.MIME_TYPE, \"image/jpeg\");\nUri uri = resolver.insert(\n    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);"},
+    {h:"Escape hatches and their cost", p:"Apps targeting 10 could set <code>requestLegacyExternalStorage=\"true\"</code> for one release\u2019s grace period. A genuine file manager or backup tool can request <b>MANAGE_EXTERNAL_STORAGE</b> (\u201Call files access\u201D), but Google Play gates that behind a policy review and rejects apps that don\u2019t truly need it."},
+    {h:"The same idea, extended", p:"<b>Android 13</b>\u2019s photo picker and granular media permissions, and <b>14</b>\u2019s partial photo access, push the principle further: default to the narrowest access that does the job, granted per item where possible."},
+  ],
+  links:[{t:"Android 10",to:"#/v/29"},{t:"Android 11",to:"#/v/30"},{t:"The permission model over time",to:"#/topic/permission-timeline"}]
+},
+/* ---------- BACKGROUND / BATTERY ---------- */
+{
+  id:"doze",
+  title:"Doze & App Standby",
+  since:"Introduced in API 23 \u00b7 refined in API 24 and API 28",
+  blurb:"The battery system that puts the device \u2014 and idle apps \u2014 to sleep, and the deferral rules it forced on developers.",
+  body:[
+    {h:"The problem", p:"Before Marshmallow, apps held wakelocks, scheduled frequent alarms, and synced freely. On a phone resting overnight, dozens of apps waking the CPU and radio drained the battery."},
+    {h:"Doze", p:"When the device is stationary, unplugged and screen-off for a while, it enters <b>Doze</b>. The system batches deferred work into periodic <b>maintenance windows</b> and otherwise suspends network access, defers jobs and syncs, ignores standard wakelocks, and holds back standard alarms. <b>Android 7.0</b> added a lighter Doze that also applies when the screen is simply off and unplugged, even while moving."},
+    {h:"App Standby \u2192 Standby Buckets", p:"Independently, apps the user hasn\u2019t touched are flagged <b>idle</b> and have network/sync limited. <b>Android 9</b> generalized this into <b>App Standby Buckets</b> \u2014 <i>active, working set, frequent, rare, restricted</i> \u2014 where an app\u2019s bucket, predicted on-device, sets how much background work and how many jobs/alarms it gets. Apps can query their bucket via <code>UsageStatsManager.getAppStandbyBucket()</code>."},
+    {h:"Working within it", p:"Use <code>JobScheduler</code> / <b>WorkManager</b> for deferrable work so the system can batch it. For time-critical delivery, a <b>high-priority FCM</b> message can reach a Dozing device and briefly grant it work. <code>setExactAndAllowWhileIdle()</code> / <code>setAndAllowWhileIdle()</code> permit limited alarms during Doze."},
+    {h:"Exemptions are restricted", p:"An app can request to ignore battery optimizations (<code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code>), but Google Play allows that only for a narrow set of use cases (e.g. alarm clocks, on-call comms). For everything else, the answer is to defer and batch."},
+  ],
+  links:[{t:"Android 6.0 Marshmallow",to:"#/v/23"},{t:"Scheduling background work",to:"#/topic/background-work"}]
+},
+{
+  id:"background-limits",
+  title:"Background execution limits",
+  since:"Introduced in API 26 \u00b7 tightened through API 34",
+  blurb:"The multi-year campaign to stop apps doing unbounded work \u2014 and running services \u2014 while the user isn\u2019t looking.",
+  body:[
+    {h:"Oreo draws the line (26)", p:"<b>Android 8.0</b> introduced <b>background execution limits</b>: an app not in the foreground can\u2019t freely start background services, and most <b>implicit broadcasts</b> no longer launch manifest-registered receivers (you must register at runtime or use a scheduled job). Background apps also get coarse, throttled location instead of a stream."},
+    {h:"Foreground services and their types", p:"Work the user should be aware of runs as a <b>foreground service</b> with an ongoing notification. The rules then tightened: <b>Android 9</b> required the <code>FOREGROUND_SERVICE</code> permission; <b>Android 12</b> restricted <i>starting</i> a foreground service from the background; <b>Android 14</b> made <b>foreground-service types</b> mandatory \u2014 you declare why it runs (<code>location</code>, <code>camera</code>, <code>mediaPlayback</code>, <code>dataSync</code>, <code>connectedDevice</code>, etc.); <b>Android 15</b> added timeouts to some types like <code>dataSync</code>."},
+    {h:"Alarms, trampolines and launches", p:"<b>Android 12</b> made <b>exact alarms</b> a restricted permission (<code>SCHEDULE_EXACT_ALARM</code>), banned notification <b>trampolines</b> (a notification tap can\u2019t bounce through a service/receiver to start UI), required <code>PendingIntent</code> mutability to be declared, and curbed launching activities from the background."},
+    {h:"The throughline", p:"From Oreo on, the message is consistent: declare what you need, let the system schedule when it runs, and surface anything long-running to the user. Apps built on always-alive background services had to be re-architected around <b>WorkManager</b>, <b>FCM</b>, and well-typed foreground services."},
+  ],
+  links:[{t:"Android 8.0 Oreo",to:"#/v/26"},{t:"Doze & App Standby",to:"#/topic/doze"},{t:"Scheduling background work",to:"#/topic/background-work"}]
+},
+{
+  id:"background-work",
+  title:"Scheduling background work",
+  since:"AlarmManager API 1 \u00b7 JobScheduler API 21 \u00b7 WorkManager since 2018",
+  blurb:"The long road from \u201Cjust start a thread or an alarm\u201D to a single, constraint-aware, guaranteed scheduler.",
+  body:[
+    {h:"The early tools", p:"At first you reached for <b>AlarmManager</b> (fire an intent at a time), background <b>Service</b>s, and <b>IntentService</b> (a service that processes work on a background thread and stops itself). They worked, but nothing coordinated them, so the system couldn\u2019t batch wake-ups \u2014 part of why battery suffered."},
+    {h:"JobScheduler (5.0)", p:"<b>Lollipop</b> added <b>JobScheduler</b>: you describe <i>conditions</i> \u2014 network type, charging, idle, minimum latency \u2014 and the system runs your <code>JobService</code> when they\u2019re met, batching across apps. This is the engine background limits and Doze funnel work through."},
+    {h:"The fragmentation problem", p:"For years developers juggled JobScheduler (API 21+), <code>GcmNetworkManager</code> (older devices), AlarmManager, and broadcast receivers to cover every version and condition \u2014 tedious and error-prone."},
+    {h:"WorkManager (2018)", p:"<b>WorkManager</b> (Jetpack) unified them: one API for deferrable, <b>guaranteed</b> work that picks JobScheduler or AlarmManager under the hood by OS version, persists across reboots, supports constraints, chaining, retries/back-off, periodic work, and <b>expedited</b> jobs. It\u2019s the current recommendation for almost all background work."},
+    {h:"", p:"", code:"// One-off upload that needs a network connection\nWorkRequest req = new OneTimeWorkRequest.Builder(UploadWorker.class)\n    .setConstraints(new Constraints.Builder()\n        .setRequiredNetworkType(NetworkType.CONNECTED).build())\n    .build();\nWorkManager.getInstance(context).enqueue(req);"},
+    {h:"When work must happen now", p:"For truly immediate, user-visible tasks, use a <b>foreground service</b> (with its type); for server-initiated urgency, a <b>high-priority FCM</b> message. WorkManager is for work that should happen reliably but not necessarily this instant."},
+  ],
+  links:[{t:"Android 5.0 (JobScheduler)",to:"#/v/21"},{t:"Background execution limits",to:"#/topic/background-limits"}]
+},
+/* ---------- NOTIFICATIONS ---------- */
+{
+  id:"notif-channels",
+  title:"Notifications, end to end",
+  since:"API 1 \u2192 today (status-bar text to Live Updates)",
+  blurb:"The full arc of Android notifications \u2014 rich content, inline reply, user-controlled channels, conversations, and opt-in.",
+  body:[
+    {h:"The status bar (1.0)", p:"Notifications and the pull-down shade existed from day one \u2014 an icon, a title, and a tap target. For years that was essentially it."},
+    {h:"Rich & expandable (4.1)", p:"<b>Jelly Bean</b> made notifications expandable and <b>actionable</b>: big-text, inbox and big-picture styles, plus action buttons. <code>NotificationCompat</code> in the support library back-ported these so apps could use them on older versions."},
+    {h:"Heads-up & priority (5.0)", p:"<b>Lollipop</b> added <b>heads-up</b> notifications (the peek-down banner), lock-screen notifications, and visibility/priority controls so important alerts could interrupt while trivial ones stayed quiet."},
+    {h:"Bundled & direct reply (7.0)", p:"<b>Nougat</b> grouped a single app\u2019s notifications and added <b>direct (inline) reply</b> via <code>RemoteInput</code> \u2014 answer a message straight from the shade \u2014 plus custom message styling."},
+    {h:"Channels & dots (8.0)", p:"<b>Oreo</b> required every notification to belong to a <b>channel</b> the app creates. The user then controls importance, sound, vibration, light and lock-screen behavior <b>per channel</b> \u2014 so they can mute \u201CPromotions\u201D while keeping \u201CMessages.\u201D Apps can loosen a channel but only the user can tighten it. Badges/<b>dots</b> on launcher icons arrived here too."},
+    {h:"", p:"", code:"NotificationChannel ch = new NotificationChannel(\n    \"messages\", \"Messages\", NotificationManager.IMPORTANCE_HIGH);\nmanager.createNotificationChannel(ch);\nmanager.notify(id, new NotificationCompat.Builder(ctx, \"messages\")\n    .setSmallIcon(R.drawable.ic_msg).setContentTitle(\"Hi\").build());"},
+    {h:"Conversations & opt-in (10\u201313)", p:"<b>Bubbles</b> (10/11) floated conversations over other apps; <b>Android 11</b> added a dedicated <b>conversations</b> section. <b>Android 13</b> made notifications <b>opt-in</b> via the <code>POST_NOTIFICATIONS</code> runtime permission \u2014 the user now decides <i>whether</i> an app may notify, while channels govern <i>how</i>."},
+    {h:"Live Updates (16)", p:"<b>Android 16</b> added <code>Notification.ProgressStyle</code> \u2014 <b>Live Updates</b> for ongoing, progress-driven activities like a delivery or ride, shown prominently and updated in place."},
+  ],
+  links:[{t:"Android 8.0 (channels)",to:"#/v/26"},{t:"Android 13 (notification permission)",to:"#/v/33"},{t:"Android 16 (Live Updates)",to:"#/v/36"}]
+},
+/* ---------- CAMERA / MEDIA ---------- */
+{
+  id:"camera",
+  title:"Camera: Camera \u2192 Camera2 \u2192 CameraX",
+  since:"Camera API 1 (deprecated 21) \u00b7 Camera2 API 21 \u00b7 CameraX since 2019",
+  blurb:"Three generations of camera APIs, from a simple-but-limited class to a low-level pipeline to a lifecycle-friendly wrapper.",
+  body:[
+    {h:"The original Camera class", p:"The first <code>android.hardware.Camera</code> API was easy but shallow: little manual control, awkward threading, and inconsistent behavior across devices. It was <b>deprecated in Android 5.0</b>."},
+    {h:"Camera2 (5.0)", p:"<b>Lollipop</b> introduced <b>Camera2</b>, a pipeline model: a <code>CameraDevice</code> produces frames into target <code>Surface</code>s via a <code>CameraCaptureSession</code>, driven by <code>CaptureRequest</code>s. It exposed <b>manual controls</b> (exposure, ISO, focus), <b>RAW</b> capture, and per-frame metadata \u2014 powerful, but verbose. Devices advertise a <b>hardware level</b> (<code>LEGACY</code>, <code>LIMITED</code>, <code>FULL</code>, <code>LEVEL_3</code>) describing how much of Camera2 they truly support, so capabilities vary widely."},
+    {h:"Multi-camera & more (9+)", p:"<b>Android 9</b> added a <b>multi-camera</b> API (logical cameras fusing multiple lenses) plus external USB cameras; later releases added depth/portrait formats, and <b>Android 16</b> added professional controls like precise color temperature and night-mode scene detection."},
+    {h:"CameraX (Jetpack, 2019)", p:"Because Camera2 is hard and device behavior is uneven, <b>CameraX</b> wraps it in a <b>use-case</b> API \u2014 <code>Preview</code>, <code>ImageCapture</code>, <code>ImageAnalysis</code>, <code>VideoCapture</code> \u2014 bound to a lifecycle, with device-specific quirks handled for you and an <b>Extensions</b> API for vendor effects (bokeh, night, HDR)."},
+    {h:"", p:"", code:"// CameraX: bind a preview to the lifecycle\ncameraProvider.bindToLifecycle(\n    this, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture);"},
+  ],
+  links:[{t:"Android 5.0 (Camera2)",to:"#/v/21"},{t:"Android 9 (multi-camera)",to:"#/v/28"}]
+},
+{
+  id:"media",
+  title:"Media & audio",
+  since:"MediaPlayer API 1 \u00b7 MediaCodec API 16 \u00b7 MediaSession API 21 \u00b7 Media3 since 2022",
+  blurb:"Playback, the codec layer, audio focus, and the session model that connects apps to lock screens, headphones and cars.",
+  body:[
+    {h:"High-level playback", p:"<code>MediaPlayer</code> handled simple audio/video playback from the start. It\u2019s convenient but limited for adaptive streaming and custom pipelines, which is why most serious apps moved to <b>ExoPlayer</b> (now <b>Media3</b>)."},
+    {h:"Low-level codecs (4.1)", p:"<b>Jelly Bean</b> exposed <code>MediaCodec</code>, direct access to hardware encoders/decoders, enabling custom playback/transcoding pipelines and the foundation ExoPlayer builds on. <code>MediaExtractor</code> and <code>MediaMuxer</code> handle container parsing and writing."},
+    {h:"Audio focus", p:"So apps don\u2019t talk over each other, an app requests <b>audio focus</b> before playing and ducks or pauses when it loses focus. <b>Android 8.0</b> formalized this with <code>AudioFocusRequest</code>."},
+    {h:"", p:"", code:"AudioFocusRequest r = new AudioFocusRequest.Builder(AUDIOFOCUS_GAIN)\n    .setAudioAttributes(attrs)\n    .setOnAudioFocusChangeListener(listener)\n    .build();\nint res = audioManager.requestAudioFocus(r);"},
+    {h:"Sessions & controllers (5.0)", p:"<b>Lollipop</b> added <code>MediaSession</code>/<code>MediaController</code> and <code>MediaBrowserService</code>: an app publishes playback state and controls through a session, and the system surfaces them on the lock screen, in Quick Settings media controls (Android 11), on Bluetooth headsets, Wear and Android Auto. <b>Media3</b> unifies ExoPlayer and the session APIs."},
+    {h:"Modern audio", p:"Later additions include <b>audio playback capture</b> (10), <b>spatial audio</b> with head tracking (13), and <b>Bluetooth LE Audio</b> support, plus loudness normalization (CTA-2075) in Android 15."},
+  ],
+  links:[{t:"Android 4.1 (MediaCodec)",to:"#/v/16"},{t:"Android 5.0 (MediaSession)",to:"#/v/21"}]
+},
+/* ---------- SCREENS / NAV ---------- */
+{
+  id:"multiwindow",
+  title:"Multi-window, large screens & foldables",
+  since:"Split-screen & PiP API 24 \u00b7 12L API 32 \u00b7 adaptive layouts required API 36",
+  blurb:"How Android grew from one app filling the screen to split-screen, picture-in-picture, foldables, and desktop windowing.",
+  body:[
+    {h:"One app, one screen", p:"For years an app owned the whole display. Tablets (Honeycomb) introduced multi-pane layouts <i>within</i> an app, but two apps couldn\u2019t share the screen."},
+    {h:"Split-screen & PiP (7.0)", p:"<b>Nougat</b> added <b>multi-window</b>: split-screen on phones, freeform windows on some devices, and <b>picture-in-picture</b> on TV. Apps signal support with <code>android:resizableActivity</code>, and resizing now flows through normal configuration changes \u2014 so apps that assumed a fixed size could break."},
+    {h:"", p:"", code:"// Enter picture-in-picture (phones, API 26+)\nenterPictureInPictureMode(new PictureInPictureParams.Builder()\n    .setAspectRatio(new Rational(16, 9)).build());"},
+    {h:"PiP on phones (8.0) and 12L (32)", p:"<b>Oreo</b> brought PiP to phones. <b>Android 12L</b> was a feature drop for big screens: two-column system UI, a taskbar, and better drag-and-drop split multitasking for tablets, foldables and Chromebooks."},
+    {h:"Foldables & activity embedding", p:"Foldable support landed in <b>Android 10</b>; the Jetpack <b>WindowManager</b> library exposes fold posture and hinge position and enables <b>activity embedding</b> (two activities side-by-side on large screens without a full rewrite)."},
+    {h:"Adaptivity becomes mandatory (16)", p:"<b>Android 16</b> requires apps targeting it to <b>support resizing and orientation</b> on large screens (over ~600dp) \u2014 you can no longer force portrait or block resize \u2014 and adds <b>desktop-style windowing</b> for connected displays. Edge-to-edge can no longer be opted out of."},
+  ],
+  links:[{t:"Android 7.0 (multi-window)",to:"#/v/24"},{t:"Android 12L",to:"#/v/32"},{t:"Android 16 (adaptive)",to:"#/v/36"}]
+},
+{
+  id:"gesture-nav",
+  title:"Navigation & predictive back",
+  since:"2-button API 28 \u00b7 gestures API 29 \u00b7 predictive back API 33 \u2192 35",
+  blurb:"From three on-screen buttons to full gesture navigation, and the multi-release effort to make \u201Cback\u201D show you where you\u2019re going.",
+  body:[
+    {h:"Buttons, then a pill, then gestures", p:"Soft navigation buttons (Back, Home, Recents) became standard with <b>Ice Cream Sandwich</b>. <b>Android 9</b> introduced a two-button \u201Cpill\u201D, and <b>Android 10</b> shipped full <b>gesture navigation</b> \u2014 swipe up for home, swipe from the edge for back \u2014 which pushed apps to handle <b>edge-to-edge</b> layouts and edge swipe conflicts via <code>WindowInsets</code> and gesture-exclusion rects."},
+    {h:"The back-handling problem", p:"Historically apps overrode <code>onBackPressed()</code>, which gave the system no idea what back would do, so it couldn\u2019t animate a preview. The fix was to register intent ahead of time."},
+    {h:"Predictive back (13 \u2192 15)", p:"<b>Android 13</b> introduced <b>predictive back</b> behind a developer opt-in, with a new ahead-of-time API: register an <code>OnBackInvokedCallback</code> (or use AndroidX <code>OnBackPressedDispatcher</code>) so the system knows whether you\u2019ll consume back and can show a peek of the destination. On <b>Android 13</b> and <b>14</b> these system animations sat behind a Developer Options toggle; from <b>Android 15</b> the back-to-home, cross-task and cross-activity animations appear automatically for apps that have opted in via <code>android:enableOnBackInvokedCallback</code>."},
+    {h:"", p:"", code:"// AndroidX, works across versions\ngetOnBackPressedDispatcher().addCallback(this,\n    new OnBackPressedCallback(true) {\n      @Override public void handleOnBackPressed() { closeDrawer(); }\n    });"},
+  ],
+  links:[{t:"Android 10 (gestures)",to:"#/v/29"},{t:"Android 13",to:"#/v/33"},{t:"Android 15",to:"#/v/35"}]
+},
+/* ---------- SECURITY / ENTERPRISE ---------- */
+{
+  id:"biometrics",
+  title:"Authentication, biometrics & passkeys",
+  since:"FingerprintManager API 23 \u00b7 BiometricPrompt API 28 \u00b7 Credential Manager API 34",
+  blurb:"From a fingerprint API to a unified system biometric dialog, to passkeys that aim to replace passwords.",
+  body:[
+    {h:"FingerprintManager (6.0)", p:"<b>Marshmallow</b> added native fingerprint auth via <code>FingerprintManager</code>, and crucially tied it to the keystore: a <code>CryptoObject</code> wrapping a key that only unlocks after a successful fingerprint, so authentication gates real cryptographic operations rather than just returning a boolean. But each app drew its own UI."},
+    {h:"BiometricPrompt (9)", p:"<b>Pie</b> introduced <code>BiometricPrompt</code>, a <b>system-provided dialog</b> covering fingerprint, face, iris \u2014 whatever the device has \u2014 with consistent look and accessibility, replacing per-app fingerprint UIs."},
+    {h:"", p:"", code:"new BiometricPrompt(activity, executor, callback).authenticate(\n    new BiometricPrompt.PromptInfo.Builder()\n        .setTitle(\"Confirm it\u2019s you\")\n        .setAllowedAuthenticators(BIOMETRIC_STRONG | DEVICE_CREDENTIAL)\n        .build());"},
+    {h:"Strength classes (10/11)", p:"<code>BiometricManager.canAuthenticate()</code> and authenticator constants \u2014 <b>BIOMETRIC_STRONG</b>, <b>BIOMETRIC_WEAK</b>, <b>DEVICE_CREDENTIAL</b> (PIN/pattern/password) \u2014 let apps require a specific assurance level and fall back to device credentials cleanly."},
+    {h:"Credential Manager & passkeys (14)", p:"<b>Android 14</b> added <b>Credential Manager</b>, one API that unifies passwords, federated sign-in, and <b>passkeys</b> (FIDO2/WebAuthn) in a single system sheet \u2014 part of the broader push to replace passwords with phishing-resistant, device-bound credentials."},
+  ],
+  links:[{t:"Android 6.0 (fingerprint)",to:"#/v/23"},{t:"Android 9 (BiometricPrompt)",to:"#/v/28"},{t:"Android 14 (Credential Manager)",to:"#/v/34"}]
+},
+{
+  id:"enterprise",
+  title:"Enterprise & work profiles",
+  since:"Device Admin API 8 \u00b7 managed profiles API 21 \u00b7 Android Enterprise onward",
+  blurb:"How Android grew from basic Exchange policies into a full work/personal separation model for managed devices.",
+  body:[
+    {h:"Device Administration (2.2)", p:"<b>Froyo</b> added the <b>Device Administration API</b> (<code>DevicePolicyManager</code>): an app granted admin rights could enforce password policies, remote-wipe, and lock the device \u2014 mainly to satisfy Exchange ActiveSync requirements. Google began <b>deprecating</b> standalone device-admin policies in <b>Android 9 (API 28)</b>, steering new deployments to Android Enterprise."},
+    {h:"Managed profiles / Android for Work (5.0)", p:"<b>Lollipop</b> introduced the <b>work profile</b>: a separate, encrypted profile on the same device with its own copies of apps and its own badge, isolated from personal data. A <b>Device Policy Controller (DPC)</b> manages it, and IT can wipe just the work side. This became <b>Android Enterprise</b>."},
+    {h:"Deployment modes", p:"Over time the model grew several shapes: <b>fully managed</b> (company-owned, whole device managed), <b>work profile on personal</b> (BYOD), and <b>COPE</b> (company-owned, personally enabled \u2014 a work profile on a fully managed device). Provisioning standardized around QR codes, zero-touch enrollment, and managed Google Play for app distribution."},
+    {h:"Finer controls", p:"Later releases added per-app and cross-profile controls, separate work challenges, restrictions on data movement between profiles, and dedicated-device (kiosk) modes \u2014 turning Android into a serious managed platform for business and frontline fleets."},
+  ],
+  links:[{t:"Android 2.2 (Device Admin)",to:"#/v/8"},{t:"Android 5.0 (work profiles)",to:"#/v/21"}]
+},
+/* ---------- PLATFORM PLUMBING / DISTRIBUTION ---------- */
+{
+  id:"treble",
+  title:"Modular Android: Treble, Mainline & updates",
+  since:"A/B updates API 24 \u00b7 Treble API 26 \u00b7 Mainline API 29",
+  blurb:"The under-the-hood re-architecture aimed at the hardest problem in Android \u2014 getting updates to billions of devices faster.",
+  body:[
+    {h:"The fragmentation problem", p:"Historically every OS update had to be reworked by chip vendors and device makers because the framework and hardware-specific code were tangled together. Updates were slow and costly, and many devices never got them."},
+    {h:"Seamless A/B updates (7.0)", p:"<b>Nougat</b> introduced <b>A/B (seamless) updates</b>: two system partitions, so an update installs to the inactive slot in the background and the device just reboots into it \u2014 with automatic rollback if the new slot fails to boot. The mechanism later evolved into <b>Virtual A/B</b>, which delivers the same seamless updates without permanently doubling partition storage."},
+    {h:"Project Treble (8.0)", p:"<b>Oreo</b> split the OS framework from the <b>vendor implementation</b> behind a stable, versioned <b>vendor interface</b> (validated by the Vendor Test Suite). Google can update the framework on top of an existing vendor image without that lower layer being rewritten each time. <b>Generic System Images</b> let a pure-AOSP build run on any Treble device for testing."},
+    {h:"Project Mainline (10)", p:"<b>Android 10</b> made dozens of core components \u2014 media codecs, the permission controller, ART, connectivity, time zone data and more \u2014 updatable as <b>Mainline modules</b> (APEX/APK) delivered straight through <b>Google Play system updates</b>, so security and platform fixes ship monthly without a full OTA. The <b>Generic Kernel Image</b> extended the same modularity to the kernel."},
+    {h:"Why it matters", p:"None of this is user-visible, but together \u2014 A/B, Treble, Mainline, GKI \u2014 it\u2019s the machinery behind faster security patches, longer support windows, and the recent move to ship platform pieces on their own schedule."},
+  ],
+  links:[{t:"Android 8.0 (Treble)",to:"#/v/26"},{t:"Android 10 (Mainline)",to:"#/v/29"},{t:"The runtime (ART)",to:"#/topic/art"}]
+},
+{
+  id:"app-distribution",
+  title:"Packaging & distribution",
+  since:"APK API 1 \u00b7 multidex era \u00b7 App Bundle since 2018",
+  blurb:"From one fat APK to per-device App Bundles, the 64-bit mandate, and Play\u2019s evolving target-API requirements.",
+  body:[
+    {h:"The APK and the 64K limit", p:"Apps ship as an <b>APK</b> \u2014 a zip of compiled <code>.dex</code>, resources and the manifest. As apps grew they hit Dalvik\u2019s <b>65,536-method</b> per-dex limit, which <b>multidex</b> worked around by splitting into multiple dex files (with extra setup pre-Lollipop)."},
+    {h:"Splitting by device", p:"Shipping every screen density, language and CPU architecture to every device wastes space. <b>Configuration/ABI split APKs</b> were an early answer; the modern one is the <b>Android App Bundle</b>."},
+    {h:"Android App Bundle (2018)", p:"You upload one <b>.aab</b> to Play, and Google generates and signs an optimized APK per device \u2014 only the code, resources, density and architecture that device needs \u2014 via <b>Play Feature Delivery</b>. Optional <b>dynamic feature modules</b> can be installed on demand, and <b>Play Asset Delivery</b> handles large game assets. New apps on Google Play have required the App Bundle since <b>August 2021</b>, which also means Play holds the app-signing key (<b>Play App Signing</b>)."},
+    {h:"The 64-bit mandate (2019)", p:"From August 2019, Play required apps with native code to include <b>64-bit</b> libraries alongside 32-bit; later, 64-bit-only devices became viable. This was a coordinated, deadline-driven migration across the ecosystem."},
+    {h:"Target-API requirements", p:"Separately, Play steadily raises the <b>minimum target API</b> for new and updated apps each year, so apps must adopt recent behavior changes (permissions, background limits, scoped storage) to stay publishable \u2014 the main lever pushing the whole ecosystem forward."},
+  ],
+  links:[{t:"Android 5.0 (multidex era)",to:"#/v/21"},{t:"Packaging vs the platform \u2014 Jetpack",to:"#/topic/jetpack"}]
+},
+{
+  id:"jetpack",
+  title:"Support Library \u2192 AndroidX \u2192 Jetpack",
+  since:"Support Library 2011 \u00b7 AndroidX 2018 \u00b7 Compose 2021",
+  blurb:"How Google decoupled modern app-building from the OS version, so new APIs no longer have to wait for a new Android.",
+  body:[
+    {h:"The back-port problem", p:"Because devices update slowly, a feature that ships in a new Android reaches most users years later. The <b>Support Library</b> (from 2011) solved this by re-implementing new UI and behavior \u2014 fragments, <code>AppCompat</code> themes, <code>RecyclerView</code>, Material components \u2014 as libraries bundled into the app, so they run on much older OS versions."},
+    {h:"AndroidX (2018)", p:"The support library\u2019s versioning had become a mess, so Google repackaged everything under the <code>androidx.*</code> namespace as <b>AndroidX</b>, with independent, semantically-versioned libraries. This is the foundation everything modern builds on."},
+    {h:"Jetpack", p:"<b>Jetpack</b> is the umbrella for these libraries \u2014 not part of the OS, shipped in your app, updated on your schedule. It includes the <b>Architecture Components</b> (Lifecycle, ViewModel, LiveData, Room, Paging, Navigation, DataStore), <b>WorkManager</b>, <b>CameraX</b>, and many UI helpers covered elsewhere in these deep dives."},
+    {h:"Jetpack Compose (2021)", p:"<b>Compose</b> is a declarative UI toolkit: you describe UI as composable functions of state instead of mutating an XML view tree. It\u2019s a library (so it runs on older devices) and is now Google\u2019s recommended way to build Android UI and consume Material 3."},
+    {h:"Why it matters here", p:"Much of what feels like \u201Cmodern Android\u201D lives in Jetpack, not the platform. That\u2019s deliberate: decoupling the toolkit from the OS version is how Google ships improvements to the whole install base without waiting on device updates \u2014 the developer-facing companion to Project Mainline."},
+  ],
+  links:[{t:"Activity & fragment lifecycle",to:"#/topic/lifecycle"},{t:"Modular Android & updates",to:"#/topic/treble"}]
+},
+/* ---------- LANGUAGE / DATA / UI ---------- */
+{
+  id:"kotlin",
+  title:"Kotlin, coroutines & Flow",
+  since:"Java since API 1 · Kotlin official 2017 · Kotlin-first 2019 · coroutines & Flow onward",
+  blurb:"How Android moved off Java-the-language onto Kotlin, and how coroutines and Flow replaced callbacks, AsyncTask and a pile of threading boilerplate.",
+  body:[
+    {h:"The Java era and its threading pain", p:"For its first decade Android was written in <b>Java</b> (a 6/7-era subset; <b>Java 8</b> language features arrived only in <b>Android 8.0</b> via desugaring). The hard part was never the syntax — it was concurrency. The UI runs on a single main thread, so any disk or network work had to move off it, and the tools were awkward: raw <code>Thread</code> + <code>Handler</code>, and <code>AsyncTask</code>, which leaked activities and was eventually <b>deprecated in Android 11</b>."},
+    {h:"Kotlin becomes official (2017)", p:"In <b>May 2017</b> Google announced official support for the Kotlin programming language (bundled with Android Studio 3.0); in <b>2019</b> Google went <b>“Kotlin-first,”</b> meaning new APIs, samples and docs target Kotlin first. It interops with Java in both directions — same bytecode, call either way — so adoption could be gradual, file by file. Null-safety, data classes, extension functions and concise lambdas removed most of the boilerplate that made Android Java verbose."},
+    {h:"Coroutines: structured concurrency", p:"<b>Kotlin coroutines</b> replaced callback pyramids with sequential-looking async code. A <code>suspend</code> function can pause without blocking a thread; <code>withContext(Dispatchers.IO)</code> moves work off the main thread and back. <b>Structured concurrency</b> ties running work to a scope so it’s cancelled automatically — <code>viewModelScope</code> cancels when the ViewModel clears, <code>lifecycleScope</code> with <code>repeatOnLifecycle</code> when the UI stops."},
+    {h:"", p:"", code:"// In a ViewModel: load off the main thread, update state when done\nfun load() = viewModelScope.launch {\n  val user = withContext(Dispatchers.IO) { repo.fetchUser() }\n  _uiState.value = UiState.Ready(user)   // back on main automatically\n}"},
+    {h:"Flow and StateFlow", p:"For streams of values over time, <b>Flow</b> is the coroutine-native answer; <b>StateFlow</b>/<b>SharedFlow</b> are hot, observable holders that increasingly replace <code>LiveData</code> because they’re pure Kotlin (no Android dependency), composable with operators, and integrate cleanly with Compose via <code>collectAsStateWithLifecycle()</code>."},
+    {h:"Where it sits today", p:"Kotlin is now the default for new Android projects, the language of Jetpack Compose, and the basis of <b>Kotlin Multiplatform</b>, which lets shared business logic run on Android and iOS. Java apps still build and run fine — the platform APIs are language-neutral — but the ecosystem’s center of gravity has fully shifted."},
+  ],
+  links:[{t:"Support Library → AndroidX → Jetpack",to:"#/topic/jetpack"},{t:"Activity & fragment lifecycle",to:"#/topic/lifecycle"},{t:"Jetpack Compose: declarative UI",to:"#/topic/compose"}]
+},
+{
+  id:"storage-data",
+  title:"On-device data: SQLite, Room & DataStore",
+  since:"SQLite & SharedPreferences API 1 · Room 2017 · DataStore 2020",
+  blurb:"From hand-written SQLite and raw Cursors to a compile-checked ORM, and from the fragile SharedPreferences to a typed, coroutine-based key-value store.",
+  body:[
+    {h:"SQLite and Cursors", p:"Every Android device ships with <b>SQLite</b>, exposed since <b>API 1</b> through <code>SQLiteOpenHelper</code> and <code>SQLiteDatabase</code>. It works, but the raw API is unforgiving: queries are strings checked only at runtime, results come back as <code>Cursor</code>s you index by column, and schema upgrades are hand-written <code>ALTER TABLE</code> blocks. A single typo surfaces as a crash in production, not a compile error."},
+    {h:"SharedPreferences for simple keys", p:"For small key-value data (settings, flags) there was <b>SharedPreferences</b> — an XML-backed map. Convenient, but it has no type safety, its synchronous <code>commit()</code> can block the main thread, <code>apply()</code> swallows errors, and there’s no first-class way to observe changes or know when data has finished persisting."},
+    {h:"Room (2017)", p:"<b>Room</b>, part of the Architecture Components, is a thin ORM over SQLite. You annotate plain classes as <code>@Entity</code>, write queries in a <code>@Dao</code>, and the annotation processor <b>verifies your SQL at compile time</b> against the schema. Queries can return <code>Flow</code> or <code>LiveData</code> so the UI updates automatically when rows change, and Room provides a structured migration path between schema versions."},
+    {h:"", p:"", code:"@Dao\ninterface UserDao {\n  @Query(\"SELECT * FROM user WHERE active = 1 ORDER BY name\")\n  fun activeUsers(): Flow<List<User>>     // re-emits on every change\n\n  @Insert(onConflict = OnConflictStrategy.REPLACE)\n  suspend fun upsert(user: User)\n}"},
+    {h:"DataStore (2020)", p:"<b>DataStore</b> replaces SharedPreferences with a modern design: it’s fully asynchronous over <b>coroutines and Flow</b>, never blocks the UI thread, surfaces read/write errors, and comes in two flavors — <b>Preferences DataStore</b> (untyped key-value) and <b>Proto DataStore</b> (a typed schema defined with protocol buffers). It’s the current recommendation for everything SharedPreferences used to do."},
+    {h:"Choosing", p:"The modern rule of thumb: <b>DataStore</b> for settings and small key-value or single-object state; <b>Room</b> for anything relational, queryable or large; the <b>file system</b> / MediaStore for blobs and shared media. Raw SQLite is rarely written by hand anymore."},
+  ],
+  links:[{t:"Support Library → AndroidX → Jetpack",to:"#/topic/jetpack"},{t:"Scoped storage",to:"#/topic/scoped-storage"}]
+},
+{
+  id:"compose",
+  title:"Jetpack Compose: declarative UI",
+  since:"1.0 stable July 2021 · Material 3 · Wear/TV/adaptive onward",
+  blurb:"Android’s shift from imperative XML view trees to a declarative, Kotlin-only UI toolkit where the screen is a function of state.",
+  body:[
+    {h:"The View system’s friction", p:"For over a decade UI was an <b>XML view tree</b> inflated at runtime and mutated by hand: <code>findViewById</code> (later view binding), then imperative calls to keep widgets in sync with your data. Every piece of state lived in two places — the model and the view — and bugs came from them drifting apart. Custom views, <code>RecyclerView</code> adapters and complex animations were a lot of ceremony."},
+    {h:"Declarative UI", p:"<b>Jetpack Compose</b> (1.0 stable in <b>July 2021</b>) flips the model: you write <b>composable functions</b> that describe the UI for the current state, and when that state changes the framework <b>recomposes</b> — re-runs the affected functions and updates only what differs. There’s no XML, no view binding, and one source of truth."},
+    {h:"", p:"", code:"@Composable\nfun Counter() {\n  var count by remember { mutableStateOf(0) }   // survives recomposition\n  Button(onClick = { count++ }) {\n    Text(\"Clicked $count times\")\n  }\n}"},
+    {h:"State, remember and recomposition", p:"State is held in <code>State</code>/<code>MutableState</code> objects; <code>remember</code> keeps them across recompositions and <code>rememberSaveable</code> across config changes. Compose tracks which state each composable reads and recomposes only those — so performance comes from <b>state hoisting</b> and stable parameters rather than manual <code>invalidate()</code> calls."},
+    {h:"Interop and Material", p:"Compose interops both ways with the View system — host a <code>ComposeView</code> inside an XML layout, or an <code>AndroidView</code> inside Compose — so apps migrate screen by screen. It ships <b>Material 3</b> (and Material You dynamic color) as composables, with live <b>@Preview</b> rendering in Android Studio replacing the XML layout editor."},
+    {h:"Beyond phones", p:"The same toolkit powers <b>Compose for Wear OS</b>, <b>Compose for TV</b>, and adaptive layouts for large screens, and the underlying compiler/runtime is the basis of <b>Compose Multiplatform</b>. Compose is now Google’s recommended way to build Android UI."},
+  ],
+  links:[{t:"Design language: Holo → Material → Material You",to:"#/topic/material-design"},{t:"Kotlin, coroutines & Flow",to:"#/topic/kotlin"},{t:"Support Library → AndroidX → Jetpack",to:"#/topic/jetpack"}]
+},
+/* ---------- NETWORKING / IPC / TEST ---------- */
+{
+  id:"networking",
+  title:"Networking & connectivity",
+  since:"HttpURLConnection API 1 · Apache client removed API 23 · Network Security Config API 24",
+  blurb:"From the built-in HTTP clients to the OkHttp/Retrofit era, plus how the platform locked down cleartext traffic and changed how apps observe the network.",
+  body:[
+    {h:"Two clients, then one", p:"Early Android shipped <b>two</b> HTTP stacks: the standard <code>HttpURLConnection</code> and an embedded <b>Apache HttpClient</b>. Google long advised <code>HttpURLConnection</code> for new code, and the Apache client was deprecated in Android 5.1 and <b>removed in Android 6.0</b> — apps that still needed it had to add a legacy library."},
+    {h:"The OkHttp / Retrofit era", p:"In practice almost no one calls <code>HttpURLConnection</code> directly today. <b>OkHttp</b> (connection pooling, transparent gzip, HTTP/2, interceptors) became the de-facto client, with <b>Retrofit</b> turning a typed Kotlin/Java interface into REST calls and pluggable JSON parsing (Moshi / kotlinx.serialization / Gson). They’re libraries, so behavior is consistent across OS versions."},
+    {h:"Cleartext lockdown", p:"Security tightened at the platform level. <b>Android 7.0</b> added <b>Network Security Config</b> — an XML file declaring trust anchors, certificate pinning and per-domain rules. <b>Android 9</b> then <b>blocked cleartext (plain HTTP) by default</b> for apps targeting API 28+, so HTTP traffic must be explicitly opted in per domain."},
+    {h:"", p:"", code:"<!-- res/xml/network_security_config.xml -->\n<network-security-config>\n  <domain-config cleartextTrafficPermitted=\"false\">\n    <domain includeSubdomains=\"true\">api.example.com</domain>\n  </domain-config>\n</network-security-config>"},
+    {h:"Observing the network", p:"The way apps inspect connectivity changed too. The old <code>getActiveNetworkInfo()</code> and the <code>CONNECTIVITY_ACTION</code> broadcast were deprecated; <b>Android 7.0</b> stopped delivering that implicit broadcast to manifest receivers. Modern code registers a <code>ConnectivityManager.NetworkCallback</code> and queries <code>NetworkCapabilities</code> to learn whether a network is validated, metered or unmetered."},
+    {h:"Modern connectivity APIs", p:"Later releases added Wi-Fi <b>suggestion</b> and <b>network-request</b> APIs (10) so apps stop toggling Wi-Fi directly, per-network DNS and <b>TLS 1.3</b> by default (10), and — for devices on the LAN — the new <b>local-network permission</b>, opt-in in Android 16 and mandatory for apps targeting Android 17+."},
+  ],
+  links:[{t:"The app & component model",to:"#/topic/component-model"},{t:"The permission model over time",to:"#/topic/permission-timeline"}]
+},
+{
+  id:"ipc",
+  title:"Binder & inter-process communication",
+  since:"Binder API 1 · AIDL, Messenger & bound services throughout",
+  blurb:"The kernel driver underneath every Android API call, and the ways apps talk across process boundaries.",
+  body:[
+    {h:"Binder is everywhere", p:"Almost every system call — <code>getSystemService</code>, starting an activity, posting a notification — is really a cross-process call to a <b>system server</b> over <b>Binder</b>, Android’s kernel-level IPC driver. Each app runs in its own sandboxed process and uid; Binder is the high-performance, reference-counted channel that lets those processes call into each other safely, passing data as <b>Parcelables</b>."},
+    {h:"Bound services and Messenger", p:"An app exposes IPC by publishing a <b>bound service</b>. The simplest cross-process option is a <b>Messenger</b>, which funnels calls into a single <code>Handler</code> queue — enough when you don’t need concurrency."},
+    {h:"AIDL for real interfaces", p:"For a typed, concurrent remote API you write an <b>AIDL</b> (Android Interface Definition Language) file; the build generates a <code>Stub</code> (server side) and a proxy (client side) that marshal arguments across the boundary. This is how remote services and many system APIs are defined."},
+    {h:"", p:"", code:"// IRemoteService.aidl\ninterface IRemoteService { int add(int a, int b); }\n\n// Service side (Kotlin)\nprivate val binder = object : IRemoteService.Stub() {\n  override fun add(a: Int, b: Int) = a + b\n}\noverride fun onBind(intent: Intent): IBinder = binder"},
+    {h:"ContentProvider as IPC", p:"A <b>ContentProvider</b> is also an IPC mechanism — a structured, permission-gated way to share data (rows, files) with other apps via <code>content://</code> URIs. <b>FileProvider</b> (required for sharing files since Android 7.0) is a special case that hands out temporary, grantable URIs instead of raw <code>file://</code> paths."},
+    {h:"Limits and discipline", p:"Binder transactions are bounded by a per-process <b>transaction buffer</b> (~1 MB shared across in-flight calls), so large payloads must be streamed via files or shared memory, not passed as one giant Parcelable — exceeding it throws <code>TransactionTooLargeException</code>, the classic crash from stuffing too much into a saved-state <code>Bundle</code>."},
+  ],
+  links:[{t:"The app & component model",to:"#/topic/component-model"},{t:"Scoped storage",to:"#/topic/scoped-storage"}]
+},
+{
+  id:"testing",
+  title:"Testing Android apps",
+  since:"Instrumentation API 1 · Espresso 2013 · AndroidX Test & Compose testing onward",
+  blurb:"The two-tier testing model — fast JVM unit tests and on-device instrumented tests — and the libraries that made each bearable.",
+  body:[
+    {h:"Two kinds of test", p:"Android tests split by where they run. <b>Local unit tests</b> run on your development JVM (the <code>test/</code> source set) — fast, no device, but no real Android framework. <b>Instrumented tests</b> run on a device or emulator (the <code>androidTest/</code> set) via an <b>instrumentation</b> runner, with the real framework available."},
+    {h:"Local unit testing", p:"Plain <b>JUnit</b> plus <b>Mockito</b>/MockK covers logic that doesn’t touch the framework. When code does touch Android types but you still want JVM speed, <b>Robolectric</b> simulates the framework in-process, avoiding an emulator."},
+    {h:"Instrumented & UI testing", p:"On-device tests use <b>AndroidX Test</b> (the <code>AndroidJUnitRunner</code>, <code>ActivityScenario</code>, and a test-friendly <code>ApplicationProvider</code>). <b>Espresso</b> (2013) drives a single app’s UI and — crucially — auto-synchronizes with the main thread so tests don’t need brittle sleeps; <b>UI Automator</b> drives across apps and system UI."},
+    {h:"", p:"", code:"@Test fun submitsForm() {\n  onView(withId(R.id.email)).perform(typeText(\"a@b.com\"))\n  onView(withId(R.id.submit)).perform(click())\n  onView(withId(R.id.result)).check(matches(isDisplayed()))\n}"},
+    {h:"Testing Compose", p:"Compose brings its own test rule — <code>createComposeRule()</code> — with semantics-based matchers (<code>onNodeWithText(...)</code>, <code>assertIsDisplayed()</code>) and the same automatic synchronization, replacing view-id lookups with the accessibility/semantics tree."},
+    {h:"Beyond correctness", p:"The modern stack adds <b>screenshot tests</b> for visual regressions, the <b>Macrobenchmark</b> library for startup and scroll performance, and verification of <b>baseline profiles</b> — all run in CI against reproducible emulators (<b>Gradle Managed Devices</b>)."},
+  ],
+  links:[{t:"Jetpack Compose: declarative UI",to:"#/topic/compose"},{t:"Performance: startup, jank & profiling",to:"#/topic/performance"}]
+},
+/* ---------- NAVIGATION / SENSORS ---------- */
+{
+  id:"navigation",
+  title:"Navigation, deep links & App Links",
+  since:"Intents API 1 · App Links API 23 · Navigation component 2018 · Navigation Compose onward",
+  blurb:"How users move between screens and into the app from outside — from raw intents and the back stack to verified web links and a single-activity nav graph.",
+  body:[
+    {h:"Intents and the back stack", p:"Navigation started as raw <b>Intents</b> moving between <b>Activities</b>, with the system <b>back stack</b> and launch modes deciding what Back and Recents did (covered in the component model). It worked, but arguments were untyped <code>Bundle</code> extras and multi-screen flows were spread across many activities and manifest entries."},
+    {h:"Deep links", p:"An <b>implicit intent</b> with an <code>&lt;intent-filter&gt;</code> for a URL lets other apps — or the browser — open a specific screen. The catch: a plain <code>http(s)</code> filter shows a disambiguation chooser (“open with…”), because the system can’t know your app should own that domain."},
+    {h:"App Links (6.0)", p:"<b>Android 6.0</b> added <b>verified App Links</b>: host a <code>/.well-known/assetlinks.json</code> <b>Digital Asset Links</b> file on your domain, mark the filter <code>android:autoVerify=\"true\"</code>, and the system confirms you own the domain — so your app opens those URLs directly, no chooser. <b>Android 12</b> tightened verification and gave users explicit per-app control in Settings."},
+    {h:"", p:"", code:"<intent-filter android:autoVerify=\"true\">\n  <action android:name=\"android.intent.action.VIEW\"/>\n  <category android:name=\"android.intent.category.DEFAULT\"/>\n  <category android:name=\"android.intent.category.BROWSABLE\"/>\n  <data android:scheme=\"https\" android:host=\"example.com\"/>\n</intent-filter>"},
+    {h:"The Navigation component (2018)", p:"Jetpack <b>Navigation</b> reframed in-app movement around a single <b>Activity</b> hosting many destinations in a <b>nav graph</b> — an XML (or Kotlin DSL) map of screens and the actions between them. <b>Safe Args</b> generates type-safe argument classes, and the graph centralizes deep-link routing so an external URL can land deep in the stack with the correct back behavior."},
+    {h:"Navigation in Compose", p:"<b>Navigation Compose</b> carries the same ideas into Compose with composable destinations and, more recently, <b>type-safe routes</b> defined by serializable classes instead of string paths — the current recommendation for Compose apps."},
+  ],
+  links:[{t:"The app & component model",to:"#/topic/component-model"},{t:"Navigation & predictive back",to:"#/topic/gesture-nav"}]
+},
+{
+  id:"location-sensors",
+  title:"Location & sensors",
+  since:"LocationManager & SensorManager API 1 · fused location via Play services · privacy clampdown API 29–31",
+  blurb:"Reading where the device is and how it’s moving — the platform APIs, the Play-services fused provider, and the long privacy clampdown on location.",
+  body:[
+    {h:"Platform location", p:"<b>LocationManager</b> has existed since API 1, exposing raw providers (<code>GPS</code>, <code>NETWORK</code>, later <code>FUSED</code>). It’s low-level: you pick a provider and trade accuracy against battery yourself. Most apps instead use the <b>Fused Location Provider</b> from Google Play services, which blends GPS, Wi-Fi, cell and sensors behind simple priorities like <code>PRIORITY_BALANCED_POWER_ACCURACY</code>."},
+    {h:"Sensors", p:"<b>SensorManager</b> delivers a growing catalog of sensors. The original accelerometer / magnetometer / light / proximity set expanded with the <b>gyroscope, barometer, gravity, linear acceleration and rotation vector</b> in <b>Gingerbread</b>, and hardware <b>step-counter / step-detector</b> plus <b>sensor batching</b> in <b>KitKat</b> (batching lets the chip buffer events so the CPU can stay asleep)."},
+    {h:"", p:"", code:"val req = LocationRequest.Builder(\n    Priority.PRIORITY_BALANCED_POWER_ACCURACY, /* interval ms */ 10_000L).build()\nfusedClient.requestLocationUpdates(req, callback, Looper.getMainLooper())"},
+    {h:"The privacy clampdown", p:"Location became the most heavily restricted permission on the platform. <b>Android 10</b> added <b>“only while using the app,”</b> split out <code>ACCESS_BACKGROUND_LOCATION</code>, and randomized MAC addresses; <b>Android 11</b> required background location to be requested separately (with Play review) and offered one-time grants; <b>Android 12</b> let users grant <b>approximate</b> location only, and added a <b>nearby-devices</b> Bluetooth permission so scanning no longer implies location."},
+    {h:"Higher-level signals", p:"On top of raw fixes, Play services offers <b>geofencing</b> (callbacks when entering/leaving an area) and <b>activity recognition</b> (walking, driving, still) — both gated by their own runtime permissions — so apps can react to context without continuously polling GPS."},
+  ],
+  links:[{t:"Runtime permissions",to:"#/topic/runtime-permissions"},{t:"The permission model over time",to:"#/topic/permission-timeline"}]
+},
+/* ---------- BUILD / PERF / SECURITY / FORM FACTORS ---------- */
+{
+  id:"build-system",
+  title:"The build: Gradle, AGP & R8",
+  since:"Ant/Eclipse era · Gradle & Android Studio 2013 · R8 default 2018–19",
+  blurb:"How an Android app actually gets compiled, shrunk and dexed — from Eclipse and Ant to Gradle, the Android Gradle Plugin, and the R8 compiler.",
+  body:[
+    {h:"Eclipse and Ant", p:"The first official toolchain was the <b>Eclipse ADT</b> plugin with <b>Ant</b> builds. It worked for simple projects but struggled with dependencies, library projects and build variants, and reproducing a build outside the IDE was painful."},
+    {h:"Gradle and Android Studio (2013)", p:"At I/O <b>2013</b> Google announced <b>Android Studio</b> (on IntelliJ) and a <b>Gradle</b>-based build driven by the <b>Android Gradle Plugin (AGP)</b>. Gradle made dependencies, <b>build types</b> (debug/release) and <b>product flavors</b> first-class, so one project can produce many variants from shared code."},
+    {h:"Compiling to dex: D8 and desugaring", p:"Java/Kotlin bytecode is converted to <code>.dex</code> by <b>D8</b> (which replaced the old <code>dx</code>). D8 also performs <b>desugaring</b> — rewriting newer language features (lambdas, and via <b>library desugaring</b> parts of <code>java.time</code>) so they run on older devices."},
+    {h:"Shrinking: ProGuard → R8", p:"Release builds shrink and optimize with <b>R8</b>, which since 2018–19 replaced <b>ProGuard</b> and folded shrinking, optimization, obfuscation and dexing into one step. <b>Tree-shaking</b> removes unused code and resources — essential for staying under method limits and reducing size — driven by <code>keep</code> rules."},
+    {h:"", p:"", code:"android {\n  buildTypes {\n    release {\n      isMinifyEnabled = true        // run R8\n      isShrinkResources = true\n      proguardFiles(getDefaultProguardFile(\"proguard-android-optimize.txt\"))\n    }\n  }\n}"},
+    {h:"The modern build", p:"Recent toolchains add <b>KSP</b> (Kotlin Symbol Processing, a faster replacement for <code>kapt</code>), <b>version catalogs</b> (<code>libs.versions.toml</code>) for centralized dependency versions, the configuration cache for speed, and <b>baseline profiles</b> generated at build time to speed startup."},
+  ],
+  links:[{t:"Packaging & distribution",to:"#/topic/app-distribution"},{t:"The runtime: Dalvik → ART",to:"#/topic/art"}]
+},
+{
+  id:"performance",
+  title:"Performance: startup, jank & profiling",
+  since:"Traceview early · Systrace · Perfetto · Baseline Profiles & Macrobenchmark 2022",
+  blurb:"What “fast” means on Android — smooth frames and quick startup — and the evolving tools and libraries for measuring and fixing both.",
+  body:[
+    {h:"Jank: the frame budget", p:"Smoothness is about hitting the display’s refresh deadline. At 60Hz the UI thread has about <b>16ms</b> per frame (less on 90/120Hz screens) to produce work the GPU then renders; miss it and a frame drops — visible <b>jank</b>. <b>Project Butter</b> (Android 4.1) synced rendering to <b>vsync</b> via the <code>Choreographer</code>, and the goal since has been to keep main-thread work off the critical path."},
+    {h:"Startup", p:"App startup is measured as <b>cold</b>, <b>warm</b> and <b>hot</b> launches. Common fixes are deferring work out of <code>Application.onCreate</code> and first-activity creation — the <b>App Startup</b> library coordinates library initializers — and reducing layout/inflation cost (a problem lazy lists and Compose help with)."},
+    {h:"Baseline profiles", p:"Because ART profiles hot code and AOT-compiles it over time (see the runtime), a fresh install starts partly <b>interpreted</b> and janky. <b>Baseline Profiles</b> (2022) ship a profile <i>with</i> the app so critical paths are precompiled on day one — typically double-digit startup and scroll improvements with no code change."},
+    {h:"Measuring it", p:"The tracing tools evolved from <b>Traceview</b> to <b>Systrace</b> to <b>Perfetto</b> (system-wide timelines), alongside the <b>Android Studio profilers</b> (CPU, memory, energy, network). The <b>Macrobenchmark</b> and <b>Microbenchmark</b> libraries turn startup and scroll timing into repeatable, CI-able tests."},
+    {h:"", p:"", code:"@get:Rule val rule = MacrobenchmarkRule()\n@Test fun startup() = rule.measureRepeated(\n    packageName = \"com.example\",\n    metrics = listOf(StartupTimingMetric()),\n    iterations = 5,\n    startupMode = StartupMode.COLD\n) { startActivityAndWait() }"},
+    {h:"Catching regressions", p:"<b>StrictMode</b> flags disk/network on the main thread during development; <b>ANRs</b> (Application Not Responding) and crashes surface in <b>Android vitals</b> on Play; and <code>onTrimMemory</code> plus the memory profiler help find leaks before they become the OS killing your process."},
+  ],
+  links:[{t:"Graphics & rendering",to:"#/topic/graphics"},{t:"The runtime: Dalvik → ART",to:"#/topic/art"},{t:"Doze & App Standby",to:"#/topic/doze"}]
+},
+{
+  id:"security-keystore",
+  title:"Keys, encryption & app integrity",
+  since:"Keystore API 18 · hardware-backed keys & FBE · StrongBox API 28 · Play Integrity 2022",
+  blurb:"Where secrets live on an Android device, how storage is encrypted, and how an app proves to a server that it’s genuine and untampered.",
+  body:[
+    {h:"The Android Keystore", p:"From <b>API 18</b> the <b>Android Keystore</b> lets an app generate and use cryptographic keys without ever seeing the raw key material — you ask the system to sign or decrypt, and the key never leaves secure storage. On most modern devices keys are <b>hardware-backed</b> in a <b>Trusted Execution Environment (TEE)</b>; <b>Android 9</b> added <b>StrongBox</b>, backing keys in a dedicated secure element."},
+    {h:"Binding keys to the user", p:"Keys can require <b>user authentication</b> to use: combined with <code>BiometricPrompt</code>’s <code>CryptoObject</code>, a key only becomes usable after a successful fingerprint / face / PIN — so authentication gates real crypto operations rather than a bypassable boolean. <b>Key attestation</b> lets a server verify a key really lives in certified hardware."},
+    {h:"Storage encryption", p:"Device encryption moved from <b>full-disk encryption</b> to <b>file-based encryption (FBE)</b> in <b>Android 7.0</b>, which enables <b>Direct Boot</b> — device-encrypted storage available before first unlock, with credential-encrypted storage unlocking afterward. App data on internal storage sits inside the app’s private, OS-enforced sandbox."},
+    {h:"", p:"", code:"val spec = KeyGenParameterSpec.Builder(\"key1\",\n    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)\n  .setBlockModes(KeyProperties.BLOCK_MODE_GCM)\n  .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)\n  .setUserAuthenticationRequired(true)\n  .build()\nKeyGenerator.getInstance(\"AES\", \"AndroidKeyStore\")\n  .apply { init(spec) }.generateKey()"},
+    {h:"Proving the app is genuine", p:"To resist tampering and bots, servers can require an attestation that the app and device are legitimate. Google’s <b>SafetyNet Attestation</b> filled this role and has been replaced by the <b>Play Integrity API</b> (2022), which reports whether the app binary, the Play install and the device meet integrity standards — used to gate sensitive actions server-side."},
+  ],
+  links:[{t:"Authentication, biometrics & passkeys",to:"#/topic/biometrics"},{t:"Modular Android: Treble, Mainline & updates",to:"#/topic/treble"}]
+},
+{
+  id:"form-factors",
+  title:"Beyond the phone: Wear, TV, Auto & XR",
+  since:"Wear API 20 · TV & Auto API 21 · Automotive OS · Android XR 2024–25",
+  blurb:"The same SDK, stretched across watches, televisions, cars, large screens and headsets — each with its own UI conventions and constraints.",
+  body:[
+    {h:"Wear OS", p:"<b>Android Wear</b> launched as a dedicated platform branch in <b>API 20 (4.4W, 2014)</b> and is now <b>Wear OS</b>. Apps run on the watch with tiny screens and battery budgets, surfacing through <b>watch faces</b>, glanceable <b>Tiles</b>, complications and ongoing activities — and modern Wear apps are built with <b>Compose for Wear OS</b>."},
+    {h:"Android TV", p:"<b>Android TV</b> (from <b>API 21</b>, now <b>Google TV</b>) targets the “ten-foot” experience: <b>D-pad</b> navigation rather than touch, the <b>Leanback</b> UI library (and now <b>Compose for TV</b>), a focus-driven layout model, and channels/recommendations on the home screen."},
+    {h:"Cars: two very different things", p:"<b>Android Auto</b> <i>projects</i> a phone-driven UI onto the car’s display, with strict templated UIs (the <b>Car App Library</b>) and driver-distraction limits. <b>Android Automotive OS (AAOS)</b> is the full OS <b>embedded in the vehicle</b>, where your app runs on the car itself and can read vehicle properties."},
+    {h:"Large screens & foldables", p:"Tablets, foldables and desktop windowing are first-class again: <b>12L</b> and <b>Android 16</b> require apps to adapt to resizing and orientation on large screens, and the Jetpack <b>WindowManager</b> plus adaptive-layout libraries help one codebase look right from a phone to a desktop window (see the multi-window deep dive)."},
+    {h:"Android XR", p:"The newest branch, <b>Android XR</b> (announced 2024, first devices 2025), extends the platform to headsets and glasses with spatial UI, built on Compose and the Jetpack XR SDK — reusing the same app model rather than a separate ecosystem."},
+  ],
+  links:[{t:"Multi-window, large screens & foldables",to:"#/topic/multiwindow"},{t:"Jetpack Compose: declarative UI",to:"#/topic/compose"}]
+},
+];
+
+/* ============================================================
+   SOURCES — verified official documentation (developer.android.com,
+   source.android.com, Android Developers Blog) and Wikipedia version
+   history. Each release and deep dive links to its primary sources.
+   ============================================================ */
+const SOURCES_GENERAL = [
+  {t:"Android API levels & codenames — developer.android.com", u:"https://developer.android.com/guide/topics/manifest/uses-sdk-element"},
+  {t:"SDK Platform release notes — developer.android.com", u:"https://developer.android.com/tools/releases/platforms"},
+  {t:"All Android versions — developer.android.com", u:"https://developer.android.com/about/versions"},
+  {t:"Android version history — Wikipedia", u:"https://en.wikipedia.org/wiki/Android_version_history"},
+];
+
+/* API level → dedicated official release page (point releases share the major page;
+   pre-Jelly-Bean releases have no dedicated page — they fall back to the codenames table). */
+const VERSION_DOCS = {
+  37:"https://developer.android.com/about/versions/17",
+  36:"https://developer.android.com/about/versions/16",
+  35:"https://developer.android.com/about/versions/15",
+  34:"https://developer.android.com/about/versions/14",
+  33:"https://developer.android.com/about/versions/13",
+  31:"https://developer.android.com/about/versions/12",
+  32:"https://developer.android.com/about/versions/12",
+  30:"https://developer.android.com/about/versions/11",
+  29:"https://developer.android.com/about/versions/10",
+  28:"https://developer.android.com/about/versions/pie",
+  26:"https://developer.android.com/about/versions/oreo",
+  27:"https://developer.android.com/about/versions/oreo",
+  24:"https://developer.android.com/about/versions/nougat",
+  25:"https://developer.android.com/about/versions/nougat",
+  23:"https://developer.android.com/about/versions/marshmallow",
+  21:"https://developer.android.com/about/versions/lollipop",
+  22:"https://developer.android.com/about/versions/lollipop",
+  19:"https://developer.android.com/about/versions/kitkat",
+  16:"https://developer.android.com/about/versions/jelly-bean",
+  17:"https://developer.android.com/about/versions/jelly-bean",
+  18:"https://developer.android.com/about/versions/jelly-bean",
+};
+
+/* Deep-dive id → primary sources. */
+const TOPIC_SOURCES = {
+  "component-model":[
+    {t:"Application fundamentals",u:"https://developer.android.com/guide/components/fundamentals"},
+    {t:"Package visibility (<queries>)",u:"https://developer.android.com/training/package-visibility"},
+    {t:"android:exported (manifest)",u:"https://developer.android.com/guide/topics/manifest/activity-element"},
+  ],
+  "lifecycle":[
+    {t:"The activity lifecycle",u:"https://developer.android.com/guide/components/activities/activity-lifecycle"},
+    {t:"ViewModel overview",u:"https://developer.android.com/topic/libraries/architecture/viewmodel"},
+    {t:"Activity Result APIs",u:"https://developer.android.com/training/basics/intents/result"},
+  ],
+  "material-design":[
+    {t:"Material 3 in Compose",u:"https://developer.android.com/develop/ui/compose/designsystems/material3"},
+    {t:"Material 3 (m3.material.io)",u:"https://m3.material.io/"},
+  ],
+  "art":[
+    {t:"Android runtime (ART) & Dalvik",u:"https://source.android.com/docs/core/runtime"},
+    {t:"ART Mainline module",u:"https://source.android.com/docs/core/ota/modular-system/art"},
+  ],
+  "graphics":[
+    {t:"OpenGL ES on Android",u:"https://developer.android.com/develop/ui/views/graphics/opengl/about-opengl"},
+    {t:"AGSL / RuntimeShader",u:"https://developer.android.com/develop/ui/views/graphics/agsl"},
+    {t:"Migrate from RenderScript",u:"https://developer.android.com/guide/topics/renderscript/migrate"},
+  ],
+  "kotlin":[
+    {t:"Kotlin coroutines on Android",u:"https://developer.android.com/kotlin/coroutines"},
+    {t:"Java 8+ desugaring support",u:"https://developer.android.com/studio/write/java8-support"},
+    {t:"Kotlin support announcement (2017)",u:"https://android-developers.googleblog.com/2017/05/android-announces-support-for-kotlin.html"},
+  ],
+  "compose":[
+    {t:"Jetpack Compose",u:"https://developer.android.com/develop/ui/compose"},
+    {t:"Compose 1.0 announcement (2021)",u:"https://android-developers.googleblog.com/2021/07/jetpack-compose-announcement.html"},
+  ],
+  "runtime-permissions":[
+    {t:"Permissions overview",u:"https://developer.android.com/guide/topics/permissions/overview"},
+    {t:"Request runtime permissions",u:"https://developer.android.com/training/permissions/requesting"},
+  ],
+  "permission-timeline":[
+    {t:"Location permissions",u:"https://developer.android.com/develop/sensors-and-location/location/permissions"},
+    {t:"Permission updates in Android 11",u:"https://developer.android.com/about/versions/11/privacy/permissions"},
+    {t:"Local network permission",u:"https://developer.android.com/privacy-and-security/local-network-permission"},
+  ],
+  "scoped-storage":[
+    {t:"Data and file storage overview",u:"https://developer.android.com/training/data-storage"},
+    {t:"Storage updates in Android 11",u:"https://developer.android.com/about/versions/11/privacy/storage"},
+  ],
+  "doze":[
+    {t:"Doze & App Standby",u:"https://developer.android.com/training/monitoring-device-state/doze-standby"},
+    {t:"App Standby Buckets",u:"https://developer.android.com/topic/performance/appstandby"},
+  ],
+  "background-limits":[
+    {t:"Background execution limits (Oreo)",u:"https://developer.android.com/about/versions/oreo/background"},
+    {t:"Foreground service types (Android 14)",u:"https://developer.android.com/about/versions/14/changes/fgs-types-required"},
+    {t:"Foreground services overview",u:"https://developer.android.com/develop/background-work/services/foreground-services"},
+  ],
+  "background-work":[
+    {t:"WorkManager",u:"https://developer.android.com/topic/libraries/architecture/workmanager"},
+    {t:"Schedule alarms (AlarmManager)",u:"https://developer.android.com/develop/background-work/services/alarms/schedule"},
+  ],
+  "notif-channels":[
+    {t:"About notifications",u:"https://developer.android.com/develop/ui/views/notifications"},
+    {t:"Notification channels",u:"https://developer.android.com/develop/ui/views/notifications/channels"},
+    {t:"Live Updates (Android 16)",u:"https://developer.android.com/about/versions/16/features/progress-centric-notifications"},
+  ],
+  "storage-data":[
+    {t:"Data and file storage overview",u:"https://developer.android.com/training/data-storage"},
+    {t:"Room",u:"https://developer.android.com/training/data-storage/room"},
+    {t:"DataStore",u:"https://developer.android.com/topic/libraries/architecture/datastore"},
+  ],
+  "camera":[
+    {t:"Camera2 overview",u:"https://developer.android.com/media/camera/camera2"},
+    {t:"CameraX",u:"https://developer.android.com/training/camerax"},
+    {t:"Choose a camera library",u:"https://developer.android.com/media/camera/choose-camera-library"},
+  ],
+  "media":[
+    {t:"Jetpack Media3",u:"https://developer.android.com/media/media3"},
+    {t:"ExoPlayer (Media3)",u:"https://developer.android.com/media/media3/exoplayer"},
+    {t:"Manage audio focus",u:"https://developer.android.com/media/optimize/audio-focus"},
+  ],
+  "multiwindow":[
+    {t:"Multi-window support",u:"https://developer.android.com/guide/topics/large-screens/multi-window-support"},
+  ],
+  "gesture-nav":[
+    {t:"Predictive back gesture",u:"https://developer.android.com/guide/navigation/predictive-back-gesture"},
+    {t:"Gesture navigation compatibility",u:"https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav"},
+  ],
+  "biometrics":[
+    {t:"BiometricPrompt authentication",u:"https://developer.android.com/training/sign-in/biometric-auth"},
+    {t:"Credential Manager & passkeys",u:"https://developer.android.com/identity/sign-in/credential-manager"},
+  ],
+  "enterprise":[
+    {t:"Android for Enterprise",u:"https://developer.android.com/work"},
+    {t:"Device Administration API",u:"https://developer.android.com/guide/topics/admin/device-admin"},
+  ],
+  "treble":[
+    {t:"Architecture overview (AOSP)",u:"https://source.android.com/docs/core/architecture"},
+    {t:"A/B (seamless) updates",u:"https://source.android.com/docs/core/ota/ab"},
+    {t:"Modular system (Mainline)",u:"https://source.android.com/docs/core/ota/modular-system"},
+  ],
+  "app-distribution":[
+    {t:"Android App Bundle",u:"https://developer.android.com/guide/app-bundle"},
+  ],
+  "jetpack":[
+    {t:"Android Jetpack / AndroidX",u:"https://developer.android.com/jetpack"},
+  ],
+  "networking":[
+    {t:"Connect to the network",u:"https://developer.android.com/develop/connectivity/network-ops/connecting"},
+    {t:"Network security configuration",u:"https://developer.android.com/privacy-and-security/security-config"},
+  ],
+  "ipc":[
+    {t:"AIDL",u:"https://developer.android.com/guide/components/aidl"},
+    {t:"FileProvider file sharing",u:"https://developer.android.com/training/secure-file-sharing/setup-sharing"},
+  ],
+  "testing":[
+    {t:"Test apps on Android",u:"https://developer.android.com/training/testing"},
+    {t:"Espresso",u:"https://developer.android.com/training/testing/espresso"},
+  ],
+  "navigation":[
+    {t:"Navigation component",u:"https://developer.android.com/guide/navigation"},
+    {t:"Deep links & App Links",u:"https://developer.android.com/training/app-links"},
+  ],
+  "location-sensors":[
+    {t:"Sensors and location overview",u:"https://developer.android.com/develop/sensors-and-location"},
+    {t:"Location permissions",u:"https://developer.android.com/develop/sensors-and-location/location/permissions"},
+  ],
+  "build-system":[
+    {t:"Configure your build (Gradle/AGP)",u:"https://developer.android.com/build"},
+  ],
+  "performance":[
+    {t:"Baseline Profiles",u:"https://developer.android.com/topic/performance/baselineprofiles/overview"},
+    {t:"Android vitals",u:"https://developer.android.com/topic/performance/vitals"},
+  ],
+  "security-keystore":[
+    {t:"Android Keystore system",u:"https://developer.android.com/privacy-and-security/keystore"},
+    {t:"Play Integrity API",u:"https://developer.android.com/google/play/integrity"},
+  ],
+  "form-factors":[
+    {t:"Wear OS",u:"https://developer.android.com/training/wearables"},
+    {t:"Android TV",u:"https://developer.android.com/tv"},
+    {t:"Android for Cars",u:"https://developer.android.com/training/cars"},
+    {t:"Android XR",u:"https://developer.android.com/xr"},
+  ],
+};
+
+/* Build an outbound-link list (opens in a new tab). */
+function srcLinks(list){
+  return (list||[]).map(s=>'<a href="'+s.u+'" target="_blank" rel="noopener noreferrer">'+s.t+'</a>').join("");
+}
+
+/* ============================================================
+   ROUTER + RENDER
+   ============================================================ */
+const app = document.getElementById('app');
+const byApi = api => VERSIONS.find(v => String(v.api) === String(api));
+const topicById = id => TOPICS.find(t => t.id === id);
+const esc = s => s; // content is trusted (authored here)
+
+function setTitle(t){ document.title = t + " — The Android API Record"; }
+
+function chip(text, cls){ return '<span class="chip '+(cls||'')+'">'+text+'</span>'; }
+
+function renderIndex(){
+  setTitle("Every Android release");
+  let eras = [];
+  let lastEra = null;
+  let rows = "";
+  VERSIONS.forEach(v=>{
+    if(v.era !== lastEra){
+      rows += '<tr class="era-row"><td colspan="4"><span class="era">'+v.era+'</span></td></tr>';
+      lastEra = v.era;
+    }
+    rows += '<tr data-search="'+(v.name+' '+(v.codename||'')+' api '+v.api+' '+v.ver+' '+v.highlight).toLowerCase()+'">'
+      + '<td class="api"><a href="#/v/'+v.api+'">API '+v.api+'</a></td>'
+      + '<td class="ver"><a href="#/v/'+v.api+'">'+v.name+'</a></td>'
+      + '<td class="cn">'+(v.codename||'—')+'</td>'
+      + '<td class="hl">'+v.highlight+'</td>'
+      + '</tr>';
+  });
+
+  let dives = TOPICS.map(t =>
+    '<li><a href="#/topic/'+t.id+'">'+t.title+'</a><span class="since">'+t.since+'</span></li>'
+  ).join("");
+
+  app.innerHTML =
+    '<div class="intro">'
+    + '<h1>The Android API Record</h1>'
+    + '<p class="lede">Every Android platform release from API level 1 in 2008 to API 36 today, with what each one introduced — plus deep dives on the changes that reshaped how apps are built.</p>'
+    + '<input class="filter" id="filter" type="search" placeholder="Filter releases — try \u201Cpermissions\u201D, \u201CLollipop\u201D, \u201CAPI 26\u201D\u2026" aria-label="Filter releases">'
+    + '</div>'
+    + '<table class="index"><thead><tr><th>Level</th><th>Release</th><th class="cn-h">Codename</th><th>Signature change</th></tr></thead><tbody id="rows">'+rows+'</tbody></table>'
+    + '<h2 id="topics-anchor">Deep dives</h2>'
+    + '<p>Longer explanations of the platform shifts that mattered most — the why, not just the what.</p>'
+    + '<ul class="dives">'+dives+'</ul>'
+    + '<h2 id="sources-anchor">Sources &amp; references</h2>'
+    + '<p>Compiled from official Android documentation and changelogs and cross-checked against the Android version history. Every release and deep dive links to its own primary sources; these are the top-level references:</p>'
+    + '<ul class="dives">'+SOURCES_GENERAL.map(s=>'<li>'+srcLinks([s])+'</li>').join("")+'</ul>';
+
+  const filter = document.getElementById('filter');
+  filter.addEventListener('input', ()=>{
+    const q = filter.value.trim().toLowerCase();
+    document.querySelectorAll('#rows tr').forEach(tr=>{
+      if(tr.classList.contains('era-row')){ tr.style.display = q ? 'none' : ''; return; }
+      const hay = tr.getAttribute('data-search')||'';
+      tr.style.display = (!q || hay.indexOf(q)>-1) ? '' : 'none';
+    });
+  });
+}
+
+function renderTopicsList(){
+  setTitle("Deep dives");
+  let dives = TOPICS.map(t =>
+    '<li><a href="#/topic/'+t.id+'">'+t.title+'</a><span class="since">'+t.since+'</span> — '+t.blurb+'</li>'
+  ).join("");
+  app.innerHTML =
+    '<div class="crumbs"><a href="#/">All releases</a> / Deep dives</div>'
+    + '<h1>Deep dives</h1>'
+    + '<p class="lede">The platform shifts that changed how Android apps are written.</p>'
+    + '<ul class="dives">'+dives+'</ul>';
+}
+
+function pager(prevHref, prevLabel, nextHref, nextLabel){
+  let out = '<div class="pager">';
+  out += prevHref ? '<a class="prev" href="'+prevHref+'"><span class="dir">Previous</span>'+prevLabel+'</a>' : '<span class="empty"></span>';
+  out += nextHref ? '<a class="next" href="'+nextHref+'"><span class="dir">Next</span>'+nextLabel+'</a>' : '<span class="empty"></span>';
+  out += '</div>';
+  return out;
+}
+
+function renderVersion(api){
+  const v = byApi(api);
+  if(!v){ renderNotFound(); return; }
+  setTitle(v.name+" (API "+v.api+")");
+  const idx = VERSIONS.indexOf(v);
+  const prev = VERSIONS[idx-1];
+  const next = VERSIONS[idx+1];
+
+  let meta = '<div class="meta">'
+    + chip("API level "+v.api,"api")
+    + chip(v.codename ? v.name+" · "+v.codename : v.name)
+    + chip(v.date)
+    + '</div>';
+
+  let body = v.sections.map(s =>
+    '<h2>'+s.t+'</h2><ul class="feat">'+ s.items.map(i=>'<li>'+i+'</li>').join("") +'</ul>'
+  ).join("");
+
+  let related = "";
+  if(v.related && v.related.length){
+    related = '<div class="related"><b>Related deep dives:</b><br>'
+      + v.related.map(id=>{ const t = topicById(id); return t ? '<a href="#/topic/'+id+'">'+t.title+'</a>' : ''; }).join("")
+      + '</div>';
+  }
+
+  const docUrl = VERSION_DOCS[v.api];
+  const sources = '<div class="related sources"><b>Sources:</b><br>'
+    + (docUrl ? '<a href="'+docUrl+'" target="_blank" rel="noopener noreferrer">developer.android.com — '+v.name+'</a>'
+              : '<a href="https://developer.android.com/guide/topics/manifest/uses-sdk-element" target="_blank" rel="noopener noreferrer">API levels & codenames</a>')
+    + '<a href="https://en.wikipedia.org/wiki/Android_version_history" target="_blank" rel="noopener noreferrer">Version history (Wikipedia)</a>'
+    + '</div>';
+
+  app.innerHTML =
+    '<div class="crumbs"><a href="#/">All releases</a> / API '+v.api+'</div>'
+    + '<h1>'+v.name+'</h1>'
+    + meta
+    + '<p class="summary">'+v.summary+'</p>'
+    + body
+    + related
+    + sources
+    + pager(
+        prev ? '#/v/'+prev.api : null, prev ? 'API '+prev.api+' · '+prev.name : '',
+        next ? '#/v/'+next.api : null, next ? 'API '+next.api+' · '+next.name : ''
+      );
+  try{window.scrollTo(0,0);}catch(e){}
+}
+
+function renderTopic(id){
+  const t = topicById(id);
+  if(!t){ renderNotFound(); return; }
+  setTitle(t.title);
+  const idx = TOPICS.indexOf(t);
+  const prev = TOPICS[idx-1];
+  const next = TOPICS[idx+1];
+
+  let body = t.body.map(b => (b.h?'<h2>'+b.h+'</h2>':'') + (b.p?'<p>'+b.p+'</p>':'') + (b.code?('<pre class="code"><code>'+b.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code></pre>'):'')).join("");
+  let links = (t.links||[]).map(l=>'<a href="'+l.to+'">'+l.t+'</a>').join("");
+
+  app.innerHTML =
+    '<div class="crumbs"><a href="#/">All releases</a> / <a href="#/topics">Deep dives</a> / '+t.title+'</div>'
+    + '<div class="topic">'
+    + '<h1>'+t.title+'</h1>'
+    + '<div class="meta">'+chip(t.since,"api")+'</div>'
+    + '<p class="lede">'+t.blurb+'</p>'
+    + body
+    + (links ? '<div class="related"><b>See also:</b><br>'+links+'</div>' : '')
+    + (TOPIC_SOURCES[t.id] ? '<div class="related sources"><b>Sources:</b><br>'+srcLinks(TOPIC_SOURCES[t.id])+'</div>' : '')
+    + '</div>'
+    + pager(
+        prev ? '#/topic/'+prev.id : '#/topics', prev ? prev.title : 'All deep dives',
+        next ? '#/topic/'+next.id : null, next ? next.title : ''
+      );
+  try{window.scrollTo(0,0);}catch(e){}
+}
+
+function renderNotFound(){
+  setTitle("Not found");
+  app.innerHTML = '<h1>Page not found</h1><p>That release or topic doesn\u2019t exist. <a href="#/">Back to all releases</a>.</p>';
+}
+
+function route(){
+  const h = location.hash.replace(/^#/, '') || '/';
+  const parts = h.split('/').filter(Boolean); // e.g. ['v','23']
+  if(parts.length === 0){ renderIndex(); return; }
+  if(parts[0] === 'v' && parts[1]){ renderVersion(parts[1]); return; }
+  if(parts[0] === 'topic' && parts[1]){ renderTopic(parts[1]); return; }
+  if(parts[0] === 'topics'){ renderTopicsList(); return; }
+  renderIndex();
+}
+
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
