@@ -1,8 +1,8 @@
 # The Android API Record
 
 A single-page reference site documenting every Android platform release from
-**API level 1 (2008) to API 36 today**, plus Android 17 (API 37, in beta) — with
-what each release introduced and **33 in-depth deep dives** on the platform shifts
+**API level 1 (2008) to API 37 today** — including Android 17 (API 37, released
+June 2026) — with what each release introduced and **33 in-depth deep dives** on the platform shifts
 that reshaped how Android apps are built (the runtime, permissions, scoped storage,
 Compose, coroutines, background limits, and more).
 
